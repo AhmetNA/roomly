@@ -72,6 +72,7 @@ export default function ExpensesScreen() {
   const theme = useTheme();
   const { width, fontScale } = useWindowDimensions();
   const compact = width / fontScale < 345;
+  const [addButtonInset, setAddButtonInset] = useState(0);
   const session = useSession();
 
   const householdQuery = useHouseholdQuery();
@@ -271,6 +272,7 @@ export default function ExpensesScreen() {
           keyExtractor={(item) => `${item.kind}-${item.id}`}
           contentContainerStyle={[
             styles.listContent,
+            { paddingBottom: addButtonInset + Spacing.two },
             (searching ? searchResults.length === 0 : feed.length === 0) && styles.listContentEmpty,
           ]}
           refreshControl={
@@ -478,10 +480,16 @@ export default function ExpensesScreen() {
         />
       </SafeAreaView>
 
-      <FloatingActionButton
-        accessibilityLabel={t('expenses.addButton')}
-        onPress={() => setAddVisible(true)}
-      />
+      <View
+        pointerEvents="box-none"
+        style={styles.addOverlay}
+        onLayout={({ nativeEvent }) => setAddButtonInset(nativeEvent.layout.height)}
+      >
+        <FloatingActionButton
+          accessibilityLabel={t('expenses.addButton')}
+          onPress={() => setAddVisible(true)}
+        />
+      </View>
 
       <AddExpenseModal
         visible={addVisible}
@@ -604,8 +612,8 @@ const styles = StyleSheet.create({
   rowAmount: { maxWidth: '45%', flexShrink: 1, textAlign: 'right', fontVariant: ['tabular-nums'] },
   listContent: {
     paddingHorizontal: Spacing.four,
-    paddingBottom: Spacing.three,
   },
+  addOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0 },
   listContentEmpty: {
     flexGrow: 1,
   },
