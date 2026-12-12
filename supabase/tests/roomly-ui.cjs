@@ -3,6 +3,10 @@ const { monthlyRepeats, monthlyTrend, weeklyRotation } = require('../../src/lib/
 const { markChange, applyShoppingChanges } = require('../../src/lib/shopping-queue.ts');
 const { computeEqualSplit, computeSharesSplit } = require('../../src/lib/expense-split.ts');
 
+const { formatMoney } = require('../../src/lib/currency.ts');
+assert.equal(formatMoney(3213.33, 'TRY', 'en'), '3,213.33\u00a0₺');
+assert.equal(formatMoney(9240, 'EUR', 'tr'), '9.240,00\u00a0€');
+
 const jan = new Date(2027, 0, 3);
 const rent = {
   title: 'Kira',

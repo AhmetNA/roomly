@@ -66,15 +66,19 @@ export function BalanceHeader({
         </View>
       </Pressable>
       <Pressable accessibilityRole="button" onPress={onPersonal} style={styles.row}>
-        <View style={{ flex: 1 }}>
+        <View style={styles.month}>
           {totals.length ? (
-            totals.map((g) => (
-              <ThemedText type="small" themeColor="textSecondary" key={g.currencyCode}>
-                {t('ui.month', {
-                  share: formatMoney(g.totalShareCents / 100, g.currencyCode, i18n.language),
-                  paid: formatMoney(g.totalPaidCents / 100, g.currencyCode, i18n.language),
-                })}
-              </ThemedText>
+            (['totalShareCents', 'totalPaidCents'] as const).map((field) => (
+              <View key={field} style={styles.column}>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {t(field === 'totalShareCents' ? 'ui.monthShare' : 'ui.monthPaid')}
+                </ThemedText>
+                {totals.map((g) => (
+                  <ThemedText type="smallBold" key={g.currencyCode}>
+                    {formatMoney(g[field] / 100, g.currencyCode, i18n.language)}
+                  </ThemedText>
+                ))}
+              </View>
             ))
           ) : (
             <ThemedText type="small">{t('ui.spending')}</ThemedText>
@@ -99,6 +103,8 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingVertical: 6,
   },
+  month: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: 8 },
+  column: { flexGrow: 1, flexBasis: 132, maxWidth: '100%' },
   link: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   value: {
     fontSize: 30,

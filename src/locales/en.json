@@ -351,7 +351,8 @@
   },
   "ui": {
     "share": "Your share {{amount}}",
-    "month": "This month · Your share {{share}} · Paid {{paid}}",
+    "monthShare": "Share this month",
+    "monthPaid": "Paid this month",
     "even": "You're all settled up",
     "spending": "My spending",
     "shopping": "Shopping",

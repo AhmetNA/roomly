@@ -39,6 +39,7 @@ const FILTERS: TaskFilter[] = ['open', 'mine', 'overdue', 'done', 'all'];
 export default function TasksScreen() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const [addButtonInset, setAddButtonInset] = useState(0);
   const session = useSession();
   const household = useHouseholdQuery();
   const householdId = household.data?.id;
@@ -265,7 +266,11 @@ export default function TasksScreen() {
               data={visibleTasks}
               renderItem={renderTask}
               keyExtractor={(task) => task.id}
-              contentContainerStyle={[styles.list, visibleTasks.length === 0 && styles.fill]}
+              contentContainerStyle={[
+                styles.list,
+                { paddingBottom: addButtonInset + Spacing.two },
+                visibleTasks.length === 0 && styles.fill,
+              ]}
               refreshControl={
                 <RefreshControl
                   refreshing={refreshing}
@@ -283,6 +288,7 @@ export default function TasksScreen() {
           )}
           {!!householdId && !membersQuery.isError && !membersQuery.isLoading && (
             <FloatingActionButton
+              onInsetChange={setAddButtonInset}
               onPress={() => setModal({ kind: 'create' })}
               accessibilityLabel={t('tasks.add')}
             />
@@ -339,7 +345,7 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
   },
   error: { textAlign: 'center' },
-  list: { paddingHorizontal: Spacing.four, paddingBottom: Spacing.three },
+  list: { paddingHorizontal: Spacing.four },
   task: {
     flexDirection: 'row',
     alignItems: 'center',

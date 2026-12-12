@@ -1,4 +1,5 @@
 import { SymbolView, type AndroidSymbol, type SymbolViewProps } from 'expo-symbols';
+import { Platform, useWindowDimensions } from 'react-native';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
 export type AppSymbolName = { ios: SFSymbol; android: AndroidSymbol };
@@ -11,5 +12,18 @@ export function AppSymbol({
   name,
   ...props
 }: Omit<SymbolViewProps, 'name'> & { name: AppSymbolName }) {
+  const { fontScale } = useWindowDimensions();
+  if (Platform.OS === 'android' && fontScale !== 1) {
+    // SymbolView scales its inner Text with system fonts but keeps its box fixed.
+    const size = props.size ?? 24;
+    return (
+      <SymbolView
+        name={name}
+        {...props}
+        size={size / fontScale}
+        style={[{ width: size, height: size }, props.style]}
+      />
+    );
+  }
   return <SymbolView name={{ ...name, web: name.android }} {...props} />;
 }

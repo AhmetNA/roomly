@@ -350,7 +350,8 @@
   },
   "ui": {
     "share": "Payın {{amount}}",
-    "month": "Bu ay payın {{share}} · Ödediğin {{paid}}",
+    "monthShare": "Bu ay payın",
+    "monthPaid": "Bu ay ödediğin",
     "even": "Borcun veya alacağın yok",
     "spending": "Kişisel harcamalarım",
     "shopping": "Alışveriş",

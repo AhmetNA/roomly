@@ -58,6 +58,7 @@ type ListSection = {
 export default function ShoppingListScreen() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const [addButtonInset, setAddButtonInset] = useState(0);
   const session = useSession();
 
   const householdQuery = useHouseholdQuery();
@@ -398,7 +399,7 @@ export default function ShoppingListScreen() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={[
             styles.listContent,
-            selection && { paddingBottom: BottomTabInset + 32 },
+            { paddingBottom: selection ? BottomTabInset + 32 : addButtonInset + Spacing.two },
             filteredItems.length === 0 && styles.listContentEmpty,
           ]}
           refreshControl={
@@ -519,6 +520,7 @@ export default function ShoppingListScreen() {
       </SafeAreaView>
       {!selection && queue.ready && (
         <FloatingActionButton
+          onInsetChange={setAddButtonInset}
           accessibilityLabel={t('list.addButton')}
           onPress={() => setModalVisible(true)}
         />
@@ -620,14 +622,13 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   scopeTab: {
-    height: 40,
+    minHeight: 40,
     justifyContent: 'center',
     paddingHorizontal: Spacing.three,
     borderRadius: 20,
   },
   listContent: {
     paddingHorizontal: Spacing.four,
-    paddingBottom: Spacing.three,
   },
   listContentEmpty: {
     flexGrow: 1,

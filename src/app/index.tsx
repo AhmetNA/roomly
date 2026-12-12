@@ -480,16 +480,11 @@ export default function ExpensesScreen() {
         />
       </SafeAreaView>
 
-      <View
-        pointerEvents="box-none"
-        style={styles.addOverlay}
-        onLayout={({ nativeEvent }) => setAddButtonInset(nativeEvent.layout.height)}
-      >
-        <FloatingActionButton
-          accessibilityLabel={t('expenses.addButton')}
-          onPress={() => setAddVisible(true)}
-        />
-      </View>
+      <FloatingActionButton
+        onInsetChange={setAddButtonInset}
+        accessibilityLabel={t('expenses.addButton')}
+        onPress={() => setAddVisible(true)}
+      />
 
       <AddExpenseModal
         visible={addVisible}
@@ -613,7 +608,6 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: Spacing.four,
   },
-  addOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0 },
   listContentEmpty: {
     flexGrow: 1,
   },

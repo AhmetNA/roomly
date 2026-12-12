@@ -17,5 +17,5 @@ export function formatMoney(amount: number, currency: CurrencyCode, locale: stri
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
-  return `${value} ${CURRENCY_SYMBOLS[currency]}`;
+  return `${value}\u00a0${CURRENCY_SYMBOLS[currency]}`;
 }

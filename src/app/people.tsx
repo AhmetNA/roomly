@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   FlatList,
   Modal,
+  Platform,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -99,7 +100,10 @@ export default function PeopleScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView
+        style={styles.safeArea}
+        edges={Platform.OS === 'ios' ? ['top', 'bottom'] : ['top']}
+      >
         <ScreenHeader
           actions={
             <Pressable
@@ -169,16 +173,29 @@ export default function PeopleScreen() {
                     .toLocaleUpperCase('tr')}
                 </ThemedText>
                 <View style={styles.memberInfo}>
-                  <ThemedText type="default" style={styles.memberName}>
-                    {item.name} {isSelf ? t('people.you') : ''}
-                  </ThemedText>
+                  <View style={styles.memberHeader}>
+                    <ThemedText type="default" style={styles.memberName}>
+                      {item.name} {isSelf ? t('people.you') : ''}
+                    </ThemedText>
+                    {isSelf && (
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => setEditingMember(item)}
+                        hitSlop={{ top: 8, left: 8, right: 8 }}
+                      >
+                        <ThemedText type="link" themeColor="accent">
+                          {t('people.edit')}
+                        </ThemedText>
+                      </Pressable>
+                    )}
+                  </View>
                   {item.iban ? (
                     <Pressable
                       onPress={() => copyToClipboard(item.iban ?? '', t('people.ibanCopied'))}
                       style={styles.ibanRow}
                     >
                       <ThemedText type="small" themeColor="textSecondary" style={{ flexShrink: 1 }}>
-                        {item.iban}
+                        {item.iban.replace(/(.{4})(?=.{4,})/g, '$1\u200b')}
                       </ThemedText>
                       <AppSymbol
                         name={{ ios: 'doc.on.doc', android: 'content_copy' }}
@@ -198,13 +215,6 @@ export default function PeopleScreen() {
                     </ThemedText>
                   )}
                 </View>
-                {isSelf && (
-                  <Pressable onPress={() => setEditingMember(item)} hitSlop={12}>
-                    <ThemedText type="link" themeColor="accent">
-                      {t('people.edit')}
-                    </ThemedText>
-                  </Pressable>
-                )}
               </ThemedView>
             );
           }}
@@ -432,7 +442,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: Spacing.four,
-    paddingBottom: BottomTabInset + 36,
+    paddingBottom: Platform.OS === 'web' ? BottomTabInset + 36 : Spacing.four,
     gap: Spacing.two,
   },
   memberRow: {
@@ -442,7 +452,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   memberInfo: { flex: 1, minWidth: 0, gap: Spacing.half },
+  memberHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   memberName: {
+    flex: 1,
     fontWeight: '600',
   },
   ibanRow: {
