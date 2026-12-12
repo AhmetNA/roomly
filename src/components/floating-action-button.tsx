@@ -1,6 +1,8 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Platform, Pressable, StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ThemedText } from '@/components/themed-text';
 import { AppSymbol } from '@/components/app-symbol';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -15,6 +17,7 @@ export function FloatingActionButton({
   accessibilityLabel: string;
 }) {
   const theme = useTheme();
+  const { bottom } = useSafeAreaInsets();
   const scale = useSharedValue(1);
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -38,27 +41,43 @@ export function FloatingActionButton({
       }}
       style={[
         styles.button,
-        { backgroundColor: theme.accent, shadowColor: theme.text },
+        {
+          backgroundColor: theme.accent,
+          shadowColor: theme.text,
+          marginBottom:
+            Platform.OS === 'ios'
+              ? Math.max(BottomTabInset, bottom + 60) + 8
+              : Platform.OS === 'web'
+                ? BottomTabInset + 16
+                : 12,
+        },
         animatedStyle,
       ]}
     >
       <AppSymbol
         name={{ ios: 'plus', android: 'add' }}
-        size={24}
+        size={20}
         tintColor={theme.onAccent}
         weight="semibold"
       />
+      <ThemedText type="smallBold" themeColor="onAccent" style={{ flexShrink: 1 }}>
+        {accessibilityLabel}
+      </ThemedText>
     </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    position: 'absolute',
-    right: Spacing.four,
-    bottom: BottomTabInset + Spacing.three,
-    width: 56,
-    height: 56,
+    alignSelf: 'flex-end',
+    marginTop: 8,
+    marginRight: Spacing.four,
+    minHeight: 48,
+    maxWidth: '85%',
+    flexDirection: 'row',
+    gap: Spacing.one,
+    paddingHorizontal: 18,
+    paddingVertical: 8,
     borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',

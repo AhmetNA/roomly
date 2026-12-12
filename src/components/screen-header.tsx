@@ -19,7 +19,9 @@ export function ScreenHeader({
 }) {
   return (
     <ThemedView style={styles.container}>
-      <ThemedText type="subtitle">{title}</ThemedText>
+      <ThemedText type="subtitle" style={{ flexShrink: 1, fontSize: 28 }}>
+        {title}
+      </ThemedText>
       <View style={styles.actions}>
         <RefreshAction refreshing={refreshing} onPress={onRefresh} />
         {actions}
@@ -33,6 +35,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    columnGap: 8,
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.three,
     paddingBottom: Spacing.two,

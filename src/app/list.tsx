@@ -11,6 +11,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AddExpenseModal } from '@/components/add-expense-modal';
+import { UndoNotice } from '@/components/undo-notice';
+import { useShoppingSync } from '@/components/shopping-sync';
 import { AddShoppingItemModal } from '@/components/add-shopping-item-modal';
 import { AppSymbol, type AppSymbolName } from '@/components/app-symbol';
 import { EmptyState } from '@/components/empty-state';
@@ -20,18 +23,15 @@ import { ScreenHeader } from '@/components/screen-header';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { getCategoryIconSymbol } from '@/constants/category-icons';
-import { Spacing } from '@/constants/theme';
+import { BottomTabInset, Spacing } from '@/constants/theme';
 import { useCategoriesQuery, useCategoriesRealtime } from '@/hooks/use-categories';
 import { useHouseholdQuery, useMembersQuery } from '@/hooks/use-household';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSession } from '@/hooks/use-session';
 import {
-  useAddShoppingItemsMutation,
   useUpdateShoppingItemMutation,
   useRemoveShoppingItemMutation,
   useShoppingItemsQuery,
-  useShoppingItemsRealtime,
-  useToggleShoppingItemMutation,
 } from '@/hooks/use-shopping-items';
 import { useTheme } from '@/hooks/use-theme';
 import { showAlert } from '@/lib/alert';
@@ -68,20 +68,16 @@ export default function ShoppingListScreen() {
   const categoriesQuery = useCategoriesQuery(householdId);
   const categories = useMemo(() => categoriesQuery.data ?? [], [categoriesQuery.data]);
   const itemsQuery = useShoppingItemsQuery(householdId);
-  const { data: items = [], isLoading } = itemsQuery;
+  const isLoading = itemsQuery.isLoading || membersQuery.isLoading;
   useCategoriesRealtime(householdId);
-  useShoppingItemsRealtime(householdId);
 
   const { refreshing, onRefresh } = usePullRefresh([
-    householdQuery.refetch,
     membersQuery.refetch,
     categoriesQuery.refetch,
     itemsQuery.refetch,
   ]);
 
-  const addItems = useAddShoppingItemsMutation(householdId);
   const updateItem = useUpdateShoppingItemMutation(householdId);
-  const toggleItem = useToggleShoppingItemMutation(householdId);
   const removeItem = useRemoveShoppingItemMutation(householdId);
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -91,6 +87,19 @@ export default function ShoppingListScreen() {
 
   const currentMemberId = members.find((member) => member.user_id === session?.user.id)?.id;
 
+  const queue = useShoppingSync();
+  const { items } = queue;
+  const [undo, setUndo] = useState<string | null>(null);
+  const [selection, setSelection] = useState<string[] | null>(null);
+  const [basket, setBasket] = useState<{ names: string[]; categoryId: string | null }>();
+  async function mark(item: ShoppingItemRow) {
+    try {
+      await queue.mark(item);
+      setUndo(item.is_purchased ? null : item.id);
+    } catch {
+      showAlert(t('ui.listError'));
+    }
+  }
   const categoryById = useMemo(() => {
     const map = new Map<string, (typeof categories)[number]>();
     for (const category of categories) map.set(category.id, category);
@@ -134,6 +143,28 @@ export default function ShoppingListScreen() {
     [items, selectedScope],
   );
 
+  const undoItem = filteredItems.find(
+    (item) => item.id === undo && item.is_purchased && item.purchased_by === currentMemberId,
+  );
+  const selected = filteredItems.filter(
+    (item) => item.is_purchased && selection?.includes(item.id),
+  );
+  const purchased = filteredItems.filter((x) => x.is_purchased);
+  function openBasket() {
+    if (!selected.length) return;
+    setBasket({
+      names: selected.map((x) => x.name),
+      categoryId: selected.every((x) => x.category_id === selected[0].category_id)
+        ? selected[0].category_id
+        : null,
+    });
+    setSelection(null);
+  }
+  function scope(id: string) {
+    setUndo(null);
+    setSelection(null);
+    setSelectedScope(id);
+  }
   const sections = useMemo<ListSection[]>(() => {
     const toBuy = filteredItems.filter((item) => !item.is_purchased);
     const purchased = filteredItems.filter((item) => item.is_purchased);
@@ -185,6 +216,16 @@ export default function ShoppingListScreen() {
   );
 
   function handleLongPress(item: ShoppingItemRow) {
+    if (
+      queue.pending.some((change) =>
+        change.kind === 'add'
+          ? change.rows.some((x) => x.id === item.id)
+          : change.before.id === item.id,
+      )
+    ) {
+      showAlert(t('ui.pending', { count: queue.pending.length }));
+      return;
+    }
     showAlert(item.name, undefined, [
       { text: t('common.cancel'), style: 'cancel' },
       {
@@ -201,10 +242,24 @@ export default function ShoppingListScreen() {
   function handleDelete(item: ShoppingItemRow) {
     showAlert(t('list.deleteItemConfirm'), undefined, [
       { text: t('common.cancel'), style: 'cancel' },
-      { text: t('common.delete'), style: 'destructive', onPress: () => removeItem.mutate(item.id) },
+      {
+        text: t('common.delete'),
+        style: 'destructive',
+        onPress: () => removeItem.mutate(item.id, { onError: () => showAlert(t('ui.listError')) }),
+      },
     ]);
   }
 
+  if ((!itemsQuery.data && itemsQuery.isError) || (!membersQuery.data && membersQuery.isError)) {
+    return (
+      <ThemedView style={[styles.container, styles.centered]}>
+        <ThemedText>{t('household.loadError')}</ThemedText>
+        <Pressable accessibilityRole="button" onPress={onRefresh} style={{ padding: 16 }}>
+          <ThemedText themeColor="accent">{t('common.retry')}</ThemedText>
+        </Pressable>
+      </ThemedView>
+    );
+  }
   if (isLoading) {
     return (
       <ThemedView style={styles.container}>
@@ -223,7 +278,7 @@ export default function ShoppingListScreen() {
           refreshing={refreshing}
           onRefresh={onRefresh}
           actions={
-            sections.length > 1 ? (
+            !selection && sections.length > 1 ? (
               <CollapseAllButton
                 collapsed={allCollapsed}
                 onPress={() =>
@@ -245,14 +300,14 @@ export default function ShoppingListScreen() {
           <ScopeTab
             label={t('list.shared')}
             selected={selectedScope === SHARED_SCOPE}
-            onPress={() => setSelectedScope(SHARED_SCOPE)}
+            onPress={() => scope(SHARED_SCOPE)}
           />
           {claimedMembers.map((member) => (
             <ScopeTab
               key={member.id}
               label={member.name}
               selected={selectedScope === member.user_id}
-              onPress={() => setSelectedScope(member.user_id!)}
+              onPress={() => scope(member.user_id!)}
             />
           ))}
           {orphanedOwnerIds.map((ownerId, index) => (
@@ -260,15 +315,90 @@ export default function ShoppingListScreen() {
               key={ownerId}
               label={t('list.formerMemberList', { number: index + 1 })}
               selected={selectedScope === ownerId}
-              onPress={() => setSelectedScope(ownerId)}
+              onPress={() => scope(ownerId)}
             />
           ))}
         </ScrollView>
+        {(queue.failed || queue.storageError || queue.conflict || itemsQuery.isError) && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              queue.clearConflict();
+              void queue.retry();
+              void itemsQuery.refetch();
+            }}
+            style={styles.toolbar}
+          >
+            <ThemedText type="small" style={{ flex: 1 }}>
+              {queue.storageError
+                ? t('ui.listError')
+                : queue.conflict
+                  ? t('ui.conflict')
+                  : queue.pending.length
+                    ? t('ui.pending', { count: queue.pending.length })
+                    : t('ui.offline')}
+            </ThemedText>
+            <ThemedText type="smallBold" themeColor="accent">
+              {t('common.refresh')}
+            </ThemedText>
+          </Pressable>
+        )}
+        {undoItem && !selection && (
+          <UndoNotice
+            key={undoItem.id}
+            label={undoItem.name}
+            onUndo={() => void mark(undoItem)}
+            onDismiss={() => setUndo(null)}
+          />
+        )}
+        {(purchased.length > 0 || selection) && (
+          <View style={styles.toolbar}>
+            {selection ? (
+              <Pressable
+                accessibilityRole="button"
+                style={styles.action}
+                onPress={() => setSelection(null)}
+              >
+                <ThemedText type="small" themeColor="textSecondary">
+                  {t('common.cancel')}
+                </ThemedText>
+              </Pressable>
+            ) : (
+              <ThemedText type="small" themeColor="textSecondary">
+                {t('ui.left', { count: filteredItems.length - purchased.length })}
+              </ThemedText>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              disabled={!!selection && !selected.length}
+              style={styles.action}
+              onPress={() => {
+                if (selection) {
+                  openBasket();
+                  return;
+                }
+                setSelection([]);
+                setCollapsed((prev) => ({ ...prev, [PURCHASED_KEY]: false }));
+              }}
+            >
+              <ThemedText
+                type="smallBold"
+                themeColor={selection && !selected.length ? 'textSecondary' : 'accent'}
+              >
+                {selection ? t('ui.convertCount', { count: selected.length }) : t('ui.convert')}
+              </ThemedText>
+            </Pressable>
+          </View>
+        )}
         <SectionList
-          sections={visibleSections}
+          key={selection ? 'choose' : 'browse'}
+          sections={
+            selection ? visibleSections.filter((x) => x.key === PURCHASED_KEY) : visibleSections
+          }
           keyExtractor={(item) => item.id}
           contentContainerStyle={[
             styles.listContent,
+            selection && { paddingBottom: BottomTabInset + 32 },
             filteredItems.length === 0 && styles.listContentEmpty,
           ]}
           refreshControl={
@@ -297,7 +427,7 @@ export default function ShoppingListScreen() {
                   <AppSymbol name={section.icon} size={16} tintColor={theme.textSecondary} />
                 )}
                 <ThemedText type="smallBold" themeColor="textSecondary" style={styles.sectionTitle}>
-                  {section.title.toUpperCase()}
+                  {selection ? t('ui.choose') : section.title}
                 </ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
                   {section.count}
@@ -318,32 +448,42 @@ export default function ShoppingListScreen() {
             const category = item.category_id ? categoryById.get(item.category_id) : undefined;
             const categoryIcon = category ? getCategoryIconSymbol(category.icon) : null;
 
+            const checked = selection ? selection.includes(item.id) : item.is_purchased;
             return (
               <Pressable
-                onLongPress={() => handleLongPress(item)}
-                onPress={() =>
-                  toggleItem.mutate({
-                    id: item.id,
-                    isPurchased: !item.is_purchased,
-                    purchasedBy: currentMemberId ?? null,
-                  })
-                }
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked }}
+                disabled={!queue.ready || !currentMemberId}
+                onLongPress={selection ? undefined : () => handleLongPress(item)}
+                onPress={() => {
+                  if (selection) {
+                    if (!checked && selection.length >= 50) {
+                      showAlert(t('list.itemsInvalid'));
+                      return;
+                    }
+                    setSelection(
+                      checked ? selection.filter((id) => id !== item.id) : [...selection, item.id],
+                    );
+                    return;
+                  }
+                  void mark(item);
+                }}
               >
-                <ThemedView type="backgroundElement" style={styles.itemRow}>
+                <ThemedView style={[styles.itemRow, { borderColor: theme.border }]}>
                   <AppSymbol
                     name={
-                      item.is_purchased
+                      checked
                         ? { ios: 'checkmark.circle.fill', android: 'check_circle' }
                         : { ios: 'circle', android: 'circle' }
                     }
                     size={22}
-                    tintColor={item.is_purchased ? theme.success : theme.textSecondary}
+                    tintColor={checked ? theme.success : theme.textSecondary}
                   />
                   <View style={styles.itemInfo}>
                     <ThemedText
                       type="default"
-                      themeColor={item.is_purchased ? 'textSecondary' : 'text'}
-                      style={item.is_purchased ? styles.itemNamePurchased : undefined}
+                      themeColor={!selection && item.is_purchased ? 'textSecondary' : 'text'}
+                      style={!selection && item.is_purchased ? styles.itemNamePurchased : undefined}
                     >
                       {item.name}
                     </ThemedText>
@@ -377,10 +517,23 @@ export default function ShoppingListScreen() {
           }}
         />
       </SafeAreaView>
-      <FloatingActionButton
-        accessibilityLabel={t('list.addButton')}
-        onPress={() => setModalVisible(true)}
-      />
+      {!selection && queue.ready && (
+        <FloatingActionButton
+          accessibilityLabel={t('list.addButton')}
+          onPress={() => setModalVisible(true)}
+        />
+      )}
+      {!!basket && (
+        <AddExpenseModal
+          visible
+          householdId={householdId}
+          members={members}
+          currentMemberId={currentMemberId}
+          editingExpense={null}
+          shopping={basket}
+          onClose={() => setBasket(undefined)}
+        />
+      )}
 
       <AddShoppingItemModal
         visible={modalVisible}
@@ -395,11 +548,13 @@ export default function ShoppingListScreen() {
           setModalVisible(false);
           setEditingItem(null);
         }}
-        onUpdate={(id, name, categoryId) => updateItem.mutate({ id, name, categoryId })}
-        onSubmit={(names, categoryId, listOwnerUserId) => {
-          const myMember = members.find((member) => member.user_id === session?.user.id);
-          if (!householdId || !myMember) return;
-          addItems.mutate({ names, categoryId, addedBy: myMember.id, listOwnerUserId });
+        onUpdate={async (id, name, categoryId) => {
+          await updateItem.mutateAsync({ id, name, categoryId });
+        }}
+        onSubmit={async (names, categoryId, listOwnerUserId) => {
+          await queue.add(names, categoryId, listOwnerUserId);
+          scope(listOwnerUserId ?? SHARED_SCOPE);
+          setCollapsed((prev) => ({ ...prev, [categoryId ?? UNCATEGORIZED_KEY]: false }));
         }}
       />
     </ThemedView>
@@ -444,6 +599,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  toolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.four,
+    flexWrap: 'wrap',
+    gap: 6,
+    minHeight: 44,
+  },
+  action: { minHeight: 44, justifyContent: 'center' },
   scopeTabs: {
     alignItems: 'center',
     paddingHorizontal: Spacing.four,
@@ -462,8 +627,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: Spacing.four,
-    paddingBottom: Spacing.six,
-    gap: Spacing.two,
+    paddingBottom: Spacing.three,
   },
   listContentEmpty: {
     flexGrow: 1,
@@ -482,9 +646,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
-    marginBottom: Spacing.two,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   itemInfo: {
     flex: 1,

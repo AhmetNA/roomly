@@ -25,6 +25,10 @@ import { SettlementEditModal } from '@/components/settlement-edit-modal';
 import { StatisticsModal } from '@/components/statistics-modal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { getCategoryIconSymbol } from '@/constants/category-icons';
+import { monthlyRepeats } from '@/lib/home-tools';
+import { BalanceHeader } from '@/components/balance-header';
+import { PrimaryButton } from '@/components/primary-button';
 import { Spacing } from '@/constants/theme';
 import { useCategoriesQuery } from '@/hooks/use-categories';
 import { useHouseholdQuery, useMembersQuery } from '@/hooks/use-household';
@@ -42,7 +46,7 @@ import type { ExpenseWithSplits } from '@/lib/api/expenses';
 import type { SettlementRow } from '@/lib/api/settlements';
 import { buildExpenseSearchIndex, searchExpenses } from '@/lib/expense-search';
 import { groupByDateSection, type DateSectionKind } from '@/lib/date-sections';
-import { isExpenseFullySettled } from '@/lib/debt';
+
 import { formatMoney, normalizeCurrencyCode } from '@/lib/currency';
 
 // Payments live in their own ledger and are merged in only for display, so
@@ -67,7 +71,7 @@ export default function ExpensesScreen() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { width, fontScale } = useWindowDimensions();
-  const compact = width / fontScale < 380;
+  const compact = width / fontScale < 345;
   const session = useSession();
 
   const householdQuery = useHouseholdQuery();
@@ -97,6 +101,10 @@ export default function ExpensesScreen() {
   const nameById = useMemo(() => new Map(members.map((m) => [m.id, m.name])), [members]);
   const categoryNameById = useMemo(
     () => new Map(categories.map((category) => [category.id, category.name])),
+    [categories],
+  );
+  const categoryIcons = useMemo(
+    () => new Map(categories.map((c) => [c.id, getCategoryIconSymbol(c.icon)])),
     [categories],
   );
   const [searchOpen, setSearchOpen] = useState(false);
@@ -190,7 +198,15 @@ export default function ExpensesScreen() {
     ]);
   }
 
-  if (isLoading) {
+  if (expensesQuery.isError || settlementsQuery.isError || membersQuery.isError) {
+    return (
+      <ThemedView style={[styles.container, styles.centered, { gap: 16 }]}>
+        <ThemedText>{t('household.loadError')}</ThemedText>
+        <PrimaryButton label={t('common.retry')} onPress={onRefresh} disabled={refreshing} />
+      </ThemedView>
+    );
+  }
+  if (isLoading || membersQuery.isLoading || settlementsQuery.isLoading) {
     return (
       <ThemedView style={styles.container}>
         <SafeAreaView style={[styles.safeArea, styles.centered]} edges={['top']}>
@@ -204,7 +220,9 @@ export default function ExpensesScreen() {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <ThemedView style={styles.header}>
-          <ThemedText type="subtitle">{t('expenses.title')}</ThemedText>
+          <ThemedText type="subtitle" style={{ fontSize: 28, flexShrink: 1 }}>
+            {t('expenses.title')}
+          </ThemedText>
           <View style={styles.headerActions}>
             <RefreshAction refreshing={refreshing} onPress={onRefresh} />
             {!searching && sections.length > 1 && (
@@ -221,19 +239,6 @@ export default function ExpensesScreen() {
               active={searchOpen}
               onPress={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
             />
-            <Pressable
-              onPress={() => setDebtVisible(true)}
-              hitSlop={8}
-              style={styles.headerButton}
-              accessibilityRole="button"
-              accessibilityLabel={t('expenses.debtSummaryTitle')}
-            >
-              <AppSymbol
-                name={{ ios: 'arrow.left.arrow.right.circle', android: 'swap_horizontal_circle' }}
-                size={22}
-                tintColor={theme.accent}
-              />
-            </Pressable>
             <Pressable
               onPress={() => setStatsVisible(true)}
               hitSlop={8}
@@ -275,6 +280,18 @@ export default function ExpensesScreen() {
               tintColor={theme.accent}
             />
           }
+          stickySectionHeadersEnabled={false}
+          ListHeaderComponent={
+            !searchOpen && feed.length > 0 ? (
+              <BalanceHeader
+                expenses={expenses}
+                settlements={settlements}
+                memberId={currentMemberId}
+                onDebt={() => setDebtVisible(true)}
+                onPersonal={() => setPersonalSpendingVisible(true)}
+              />
+            ) : null
+          }
           ListEmptyComponent={
             <EmptyState
               icon={{ ios: 'creditcard', android: 'credit_card' }}
@@ -310,7 +327,7 @@ export default function ExpensesScreen() {
                 ]}
               >
                 <ThemedText type="smallBold" themeColor="textSecondary">
-                  {section.title.toUpperCase()}
+                  {section.title}
                 </ThemedText>
                 <View style={styles.sectionHeaderMeta}>
                   <ThemedText type="small" themeColor="textSecondary">
@@ -359,8 +376,11 @@ export default function ExpensesScreen() {
                   onPress={() => setEditingSettlement(payment)}
                 >
                   <ThemedView
-                    type="backgroundElement"
-                    style={[styles.row, paymentStacked && styles.rowCompact]}
+                    style={[
+                      styles.row,
+                      { borderColor: theme.border },
+                      paymentStacked && styles.rowCompact,
+                    ]}
                   >
                     <AppSymbol
                       name={{ ios: 'arrow.left.arrow.right.circle.fill', android: 'swap_horiz' }}
@@ -391,7 +411,11 @@ export default function ExpensesScreen() {
             }
 
             const item = feedItem.expense;
-            const isSettled = isExpenseFullySettled(item);
+            const share = item.expense_splits.find(
+              (s) => s.member_id === currentMemberId,
+            )?.amount_owed;
+            const categorySymbol =
+              categoryIcons.get(item.category_id ?? '') ?? getCategoryIconSymbol(null);
             const money = formatMoney(
               item.total_amount,
               normalizeCurrencyCode(item.currency_code),
@@ -400,30 +424,18 @@ export default function ExpensesScreen() {
             const stacked = compact || money.length > 14;
             return (
               <Pressable
+                accessibilityRole="button"
                 onPress={() => {
                   setDetailOpenedFromPersonal(false);
                   setSelectedExpense(item);
                 }}
               >
                 <ThemedView
-                  type="backgroundElement"
-                  style={[styles.row, stacked && styles.rowCompact]}
+                  style={[styles.row, { borderColor: theme.border }, stacked && styles.rowCompact]}
                 >
-                  <AppSymbol
-                    name={
-                      isSettled
-                        ? { ios: 'checkmark.seal.fill', android: 'verified' }
-                        : { ios: 'circle', android: 'circle' }
-                    }
-                    size={20}
-                    tintColor={isSettled ? theme.success : theme.textSecondary}
-                  />
+                  <AppSymbol name={categorySymbol} size={20} tintColor={theme.textSecondary} />
                   <View style={styles.rowInfo}>
-                    <ThemedText
-                      type="default"
-                      themeColor={isSettled ? 'textSecondary' : 'text'}
-                      style={[styles.rowTitle, isSettled && styles.rowTitleSettled]}
-                    >
+                    <ThemedText type="default" style={styles.rowTitle}>
                       {item.title}
                     </ThemedText>
                     <ThemedText type="small" themeColor="textSecondary">
@@ -435,16 +447,30 @@ export default function ExpensesScreen() {
                       · {time}
                     </ThemedText>
                   </View>
-                  <ThemedText
-                    type="smallBold"
-                    themeColor={isSettled ? 'textSecondary' : undefined}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.75}
-                    style={[styles.rowAmount, stacked && styles.rowAmountCompact]}
+                  <View
+                    style={[
+                      styles.rowAmount,
+                      stacked && styles.rowAmountCompact,
+                      { alignItems: 'flex-end' },
+                    ]}
                   >
-                    {money}
-                  </ThemedText>
+                    <ThemedText type="smallBold">{money}</ThemedText>
+                    {share != null && (
+                      <ThemedText
+                        type="small"
+                        themeColor="textSecondary"
+                        style={{ fontSize: 12, textAlign: 'right' }}
+                      >
+                        {t('ui.share', {
+                          amount: formatMoney(
+                            share,
+                            normalizeCurrencyCode(item.currency_code),
+                            i18n.language,
+                          ),
+                        })}
+                      </ThemedText>
+                    )}
+                  </View>
                 </ThemedView>
               </Pressable>
             );
@@ -463,6 +489,7 @@ export default function ExpensesScreen() {
         members={members}
         currentMemberId={currentMemberId}
         editingExpense={editingExpense}
+        previous={addVisible && !editingExpense ? monthlyRepeats(expenses, members) : []}
         onClose={() => {
           setAddVisible(false);
           setEditingExpense(null);
@@ -561,13 +588,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    columnGap: 8,
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.three,
     paddingBottom: Spacing.two,
   },
   headerActions: {
     flexDirection: 'row',
-    gap: Spacing.three,
+    gap: 10,
   },
   headerButton: {
     padding: Spacing.one,
@@ -575,8 +604,7 @@ const styles = StyleSheet.create({
   rowAmount: { maxWidth: '45%', flexShrink: 1, textAlign: 'right', fontVariant: ['tabular-nums'] },
   listContent: {
     paddingHorizontal: Spacing.four,
-    paddingBottom: Spacing.six,
-    gap: Spacing.two,
+    paddingBottom: Spacing.three,
   },
   listContentEmpty: {
     flexGrow: 1,
@@ -585,8 +613,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: Spacing.three,
-    marginBottom: Spacing.one,
+    marginTop: Spacing.two,
     minHeight: 44,
     paddingVertical: Spacing.one,
   },
@@ -596,9 +623,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
+    gap: 12,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   rowCompact: { flexWrap: 'wrap', columnGap: Spacing.two, rowGap: Spacing.two },
   rowAmountCompact: { width: '100%', maxWidth: '100%', flexBasis: '100%' },
@@ -609,8 +636,5 @@ const styles = StyleSheet.create({
   },
   rowTitle: {
     fontWeight: '600',
-  },
-  rowTitleSettled: {
-    textDecorationLine: 'line-through',
   },
 });

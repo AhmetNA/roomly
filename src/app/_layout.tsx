@@ -7,6 +7,10 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, useColorScheme } from 'react-native';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { shoppingCacheKey } from '@/hooks/use-shopping-queue';
+import { ShoppingSync } from '@/components/shopping-sync';
+import { OfflineList } from '@/components/offline-list';
 import AppTabs from '@/components/app-tabs';
 import { DeleteAccountPanel } from '@/components/delete-account-panel';
 import { AuthScreen } from '@/components/auth-screen';
@@ -60,6 +64,12 @@ function RootNavigator() {
   const { data: household, isLoading: isHouseholdLoading } = householdQuery;
   usePushRegistration(!!session && !!household && termsQuery.data === true && !deletionQuery.data);
   useRentReminders(session ? household?.id : undefined);
+  const uid = session?.user.id;
+  useEffect(() => {
+    if (uid && (household === null || termsQuery.data === false || deletionQuery.data === true)) {
+      void AsyncStorage.removeItem(shoppingCacheKey(uid)).catch(() => {});
+    }
+  }, [uid, household, termsQuery.data, deletionQuery.data]);
   const isReady =
     session !== undefined &&
     (!session || (!isHouseholdLoading && !deletionQuery.isLoading && !termsQuery.isLoading));
@@ -87,6 +97,30 @@ function RootNavigator() {
     );
   }
 
+  // Only offer a local copy after network failures. Explicit membership,
+  // terms and account-deletion responses always take precedence.
+  if (
+    session &&
+    [householdQuery, termsQuery, deletionQuery].every(
+      (q) =>
+        q.isError &&
+        /network request failed|failed to fetch|load failed|networkerror/i.test(
+          q.error?.message ?? '',
+        ),
+    )
+  ) {
+    return (
+      <OfflineList
+        key={session.user.id}
+        uid={session.user.id}
+        onRetry={() => {
+          void householdQuery.refetch();
+          void deletionQuery.refetch();
+          void termsQuery.refetch();
+        }}
+      />
+    );
+  }
   if (session && (householdQuery.isError || deletionQuery.isError || termsQuery.isError)) {
     return (
       <ThemedView style={styles.loading}>
@@ -107,7 +141,13 @@ function RootNavigator() {
 
   if (!session) return <AuthScreen />;
   if (!termsQuery.data) return <TermsScreen userId={session.user.id} />;
-  return household ? <AppTabs /> : <OnboardingScreen />;
+  return household ? (
+    <ShoppingSync key={household.id} householdId={household.id} uid={session.user.id}>
+      <AppTabs />
+    </ShoppingSync>
+  ) : (
+    <OnboardingScreen />
+  );
 }
 
 function LoadingSpinner() {

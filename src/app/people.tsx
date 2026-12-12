@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DeleteAccountPanel } from '@/components/delete-account-panel';
+import { ActivitySheet } from '@/components/activity-sheet';
 import { AppSymbol } from '@/components/app-symbol';
 import { PrimaryButton } from '@/components/primary-button';
 import { RentDayModal } from '@/components/rent-day-modal';
@@ -23,7 +24,7 @@ import { SheetHeader } from '@/components/sheet-header';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { BottomTabInset, Spacing } from '@/constants/theme';
 import {
   useAddUnclaimedMemberMutation,
   useHouseholdQuery,
@@ -52,6 +53,7 @@ export default function PeopleScreen() {
   const updateMember = useUpdateMemberMutation(household?.id);
   const leaveHousehold = useLeaveHouseholdMutation();
   const addMember = useAddUnclaimedMemberMutation(household?.id);
+  const [history, showHistory] = useState(false);
   const [addingMember, setAddingMember] = useState(false);
   const [newMemberName, setNewMemberName] = useState('');
   useHouseholdRealtime(household?.id);
@@ -98,7 +100,22 @@ export default function PeopleScreen() {
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <ScreenHeader title={t('people.title')} refreshing={refreshing} onRefresh={onRefresh} />
+        <ScreenHeader
+          actions={
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => showHistory(true)}
+              style={{ minHeight: 44, justifyContent: 'center' }}
+            >
+              <ThemedText type="smallBold" themeColor="accent">
+                {t('ui.history')}
+              </ThemedText>
+            </Pressable>
+          }
+          title={t('people.title')}
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+        />
         <FlatList
           ListHeaderComponent={
             <PrimaryButton
@@ -121,7 +138,36 @@ export default function PeopleScreen() {
           renderItem={({ item }) => {
             const isSelf = item.user_id === currentUserId;
             return (
-              <ThemedView type="backgroundElement" style={styles.memberRow}>
+              <ThemedView
+                style={[
+                  styles.memberRow,
+                  {
+                    borderBottomWidth: StyleSheet.hairlineWidth,
+                    borderColor: theme.border,
+                    gap: 10,
+                  },
+                ]}
+              >
+                <ThemedText
+                  accessible={false}
+                  type="smallBold"
+                  style={{
+                    width: 36,
+                    fontSize: 17,
+                    textAlign: 'center',
+                    color: [theme.accent, theme.success, theme.textSecondary][
+                      (item.name.charCodeAt(0) || 0) % 3
+                    ],
+                  }}
+                >
+                  {item.name
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((s) => Array.from(s)[0])
+                    .join('')
+                    .toLocaleUpperCase('tr')}
+                </ThemedText>
                 <View style={styles.memberInfo}>
                   <ThemedText type="default" style={styles.memberName}>
                     {item.name} {isSelf ? t('people.you') : ''}
@@ -131,7 +177,7 @@ export default function PeopleScreen() {
                       onPress={() => copyToClipboard(item.iban ?? '', t('people.ibanCopied'))}
                       style={styles.ibanRow}
                     >
-                      <ThemedText type="small" themeColor="textSecondary">
+                      <ThemedText type="small" themeColor="textSecondary" style={{ flexShrink: 1 }}>
                         {item.iban}
                       </ThemedText>
                       <AppSymbol
@@ -229,6 +275,13 @@ export default function PeopleScreen() {
         />
       </SafeAreaView>
 
+      {history && household && (
+        <ActivitySheet
+          householdId={household.id}
+          members={members}
+          onClose={() => showHistory(false)}
+        />
+      )}
       {rentDayVisible && household && (
         <RentDayModal
           householdId={household.id}
@@ -379,19 +432,16 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: Spacing.four,
-    paddingBottom: Spacing.five,
+    paddingBottom: BottomTabInset + 36,
     gap: Spacing.two,
   },
   memberRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
+    paddingVertical: 12,
   },
-  memberInfo: {
-    gap: Spacing.half,
-  },
+  memberInfo: { flex: 1, minWidth: 0, gap: Spacing.half },
   memberName: {
     fontWeight: '600',
   },

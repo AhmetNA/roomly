@@ -14,12 +14,12 @@ export const Colors = {
     backgroundElement: '#F0F0F3',
     backgroundSelected: '#E0E1E6',
     textSecondary: '#60646C',
-    accent: '#007AFF',
+    accent: '#0064CF',
     // Text/icon color for content sitting on top of a solid `accent` background
     // (buttons, selected chips) — white reads correctly against both themes' accent blue.
     onAccent: '#ffffff',
-    success: '#34C759',
-    danger: '#FF3B30',
+    success: '#16764F',
+    danger: '#C82D24',
     border: '#E3E3E8',
     // Scrim behind a centered popup/sheet — same dim value in both themes,
     // since it sits on top of whatever content is already themed underneath.
@@ -80,7 +80,7 @@ export const Spacing = {
 // How much room the bottom tab bar takes, so floating content can clear it.
 // Web renders its own tab bar (components/app-tabs.web.tsx) rather than the
 // native one, and that pill sits in a 76pt-tall strip.
-export const BottomTabInset = Platform.select({ ios: 30, android: 48, web: 76 }) ?? 0;
+export const BottomTabInset = Platform.select({ ios: 88, android: 48, web: 76 }) ?? 0;
 export const MaxContentWidth = 800;
 
 // A soft, low, black-based shadow reads as "lifted" in both themes (dark mode

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { UndoNotice } from '@/components/undo-notice';
 import { AppSymbol } from '@/components/app-symbol';
 import { EmptyState } from '@/components/empty-state';
 import { FloatingActionButton } from '@/components/floating-action-button';
@@ -22,7 +23,7 @@ import { TaskDetailModal } from '@/components/task-detail-modal';
 import { TaskEditorModal } from '@/components/task-editor-modal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useHouseholdQuery, useMembersQuery, useHouseholdRealtime } from '@/hooks/use-household';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSession } from '@/hooks/use-session';
@@ -78,12 +79,20 @@ export default function TasksScreen() {
     tasksQuery.refetch,
   ]);
   const name = (id: string) => members.find((m) => m.id === id)?.name ?? t('tasks.unassigned');
-  async function toggle(task: TaskRow) {
+  const [undo, setUndo] = useState<TaskRow | null>(null);
+  async function toggle(task: TaskRow, revert = false) {
     try {
       await mutations.status.mutateAsync({
         id: task.id,
-        status: task.status === 'done' ? 'todo' : 'done',
+        status: revert
+          ? task.status === 'in_progress'
+            ? 'in_progress'
+            : 'todo'
+          : task.status === 'done'
+            ? 'todo'
+            : 'done',
       });
+      setUndo(!revert && task.status !== 'done' ? task : null);
     } catch {
       showAlert(t('tasks.actionError'));
     }
@@ -133,9 +142,12 @@ export default function TasksScreen() {
           <View style={styles.metadata}>
             {task.due_date && (
               <ThemedText type="small" themeColor={overdue ? 'danger' : 'textSecondary'}>
-                {new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short' }).format(
-                  parseDateKey(task.due_date),
-                )}
+                {task.due_date === today
+                  ? t('common.today')
+                  : new Intl.DateTimeFormat(i18n.language, {
+                      day: 'numeric',
+                      month: 'short',
+                    }).format(parseDateKey(task.due_date))}
                 {overdue ? ` · ${t('tasks.overdue')}` : ''}
               </ThemedText>
             )}
@@ -222,11 +234,21 @@ export default function TasksScreen() {
               >
                 <ThemedText type="smallBold" themeColor={f === filter ? 'onAccent' : 'text'}>
                   {t(`tasks.filters.${f}`)}{' '}
-                  {filterTasks(tasks, f, currentMemberId, '', today).length}
+                  {filterTasks(tasks, f, currentMemberId, search, today).length}
                 </ThemedText>
               </Pressable>
             ))}
           </ScrollView>
+          {undo && tasks.some((x) => x.id === undo.id && x.status === 'done') && (
+            <UndoNotice
+              key={undo.id}
+              label={undo.title}
+              onUndo={() => {
+                if (!mutations.status.isPending) void toggle(undo, true);
+              }}
+              onDismiss={() => setUndo(null)}
+            />
+          )}
           {loading ? (
             <View style={styles.center}>
               <ActivityIndicator color={theme.accent} />
@@ -317,12 +339,12 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
   },
   error: { textAlign: 'center' },
-  list: { paddingHorizontal: Spacing.four, paddingBottom: BottomTabInset + 96 },
+  list: { paddingHorizontal: Spacing.four, paddingBottom: Spacing.three },
   task: {
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: StyleSheet.hairlineWidth,
-    paddingVertical: Spacing.three,
+    paddingVertical: 12,
     gap: Spacing.two,
   },
   check: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

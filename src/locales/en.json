@@ -56,7 +56,7 @@
   "expenses": {
     "title": "Expenses",
     "empty": "No expenses yet",
-    "addButton": "Add Expense",
+    "addButton": "Add expense",
     "addTitle": "Add Expense",
     "titleLabel": "Description",
     "titlePlaceholder": "e.g. Groceries",
@@ -128,7 +128,7 @@
   "list": {
     "title": "Shopping List",
     "empty": "The list is empty",
-    "addButton": "Add",
+    "addButton": "Add item",
     "addItemTitle": "What's needed?",
     "itemNameLabel": "What's needed",
     "itemNamePlaceholder": "Milk\nBread\nDetergent",
@@ -156,7 +156,7 @@
     "periodYear": "This Year",
     "periodAll": "All Time",
     "totalLabel": "Total Spent",
-    "byMemberTitle": "By Person",
+    "byMemberTitle": "Paid by member",
     "byCategoryTitle": "By Category",
     "uncategorized": "Uncategorized",
     "empty": "No expenses in this period"
@@ -348,5 +348,34 @@
       "category": "Category",
       "household": "Household name"
     }
+  },
+  "ui": {
+    "share": "Your share {{amount}}",
+    "month": "This month · Your share {{share}} · Paid {{paid}}",
+    "even": "You're all settled up",
+    "spending": "My spending",
+    "shopping": "Shopping",
+    "repeat": "Repeat from last month",
+    "changeSplit": "Change payer and split",
+    "hideSplit": "Payer and split",
+    "trend": "Last 6 months",
+    "rotation": "Rotate weekly for 4 weeks",
+    "rotationHint": "Choose a start date and at least two people in turn order.",
+    "partial": "{{count}} tasks saved. Check your connection and task list.",
+    "createFour": "Create 4 tasks",
+    "undo": "Undo",
+    "listError": "Couldn't save the change. Try again.",
+    "conflict": "Item changed on another device. Check the list.",
+    "pending": "{{count}} changes waiting to sync",
+    "offline": "Showing the last saved list",
+    "choose": "Select purchased items",
+    "left": "{{count}} items left",
+    "convert": "Create expense",
+    "convertCount": "Continue ({{count}})",
+    "bought": "Purchased by {{name}}",
+    "assigned": "Created by {{name}}",
+    "completed": "Completed by {{name}}",
+    "history": "Recent activity",
+    "noHistory": "No activity yet"
   }
 }

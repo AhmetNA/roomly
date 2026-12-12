@@ -56,7 +56,7 @@
   "expenses": {
     "title": "Harcamalar",
     "empty": "Henüz harcama eklenmedi",
-    "addButton": "Harcama Ekle",
+    "addButton": "Harcama ekle",
     "addTitle": "Harcama Ekle",
     "titleLabel": "Açıklama",
     "titlePlaceholder": "Örn. Market",
@@ -127,7 +127,7 @@
   "list": {
     "title": "İhtiyaç Listesi",
     "empty": "Liste şu an boş",
-    "addButton": "Ekle",
+    "addButton": "Ürün ekle",
     "addItemTitle": "Ne alınacak?",
     "itemNameLabel": "Ne alınacak",
     "itemNamePlaceholder": "Süt\nEkmek\nDeterjan",
@@ -155,7 +155,7 @@
     "periodYear": "Bu Yıl",
     "periodAll": "Tüm Zamanlar",
     "totalLabel": "Toplam Harcama",
-    "byMemberTitle": "Kişi Bazlı",
+    "byMemberTitle": "Kim ne kadar ödedi?",
     "byCategoryTitle": "Kategori Bazlı",
     "uncategorized": "Kategorisiz",
     "empty": "Bu dönemde harcama yok"
@@ -347,5 +347,34 @@
       "category": "Kategori",
       "household": "Ev adı"
     }
+  },
+  "ui": {
+    "share": "Payın {{amount}}",
+    "month": "Bu ay payın {{share}} · Ödediğin {{paid}}",
+    "even": "Borcun veya alacağın yok",
+    "spending": "Kişisel harcamalarım",
+    "shopping": "Alışveriş",
+    "repeat": "Geçen aydan tekrarla",
+    "changeSplit": "Ödeyeni ve bölüşümü değiştir",
+    "hideSplit": "Ödeyen ve bölüşüm",
+    "trend": "Son 6 ay",
+    "rotation": "4 hafta sırayla yap",
+    "rotationHint": "Başlangıç tarihini ve sırayla en az iki kişiyi seç.",
+    "partial": "{{count}} görev kaydedildi. Bağlantıyı ve görev listesini kontrol et.",
+    "createFour": "4 görevi oluştur",
+    "undo": "Geri al",
+    "listError": "Değişiklik kaydedilemedi. Tekrar dene.",
+    "conflict": "Ürün başka bir cihazda değişti. Listeyi kontrol et.",
+    "pending": "{{count}} değişiklik eşitlenmeyi bekliyor",
+    "offline": "Son kayıtlı liste gösteriliyor",
+    "choose": "Alınan ürünleri seç",
+    "left": "{{count}} ürün kaldı",
+    "convert": "Harcamaya aktar",
+    "convertCount": "Aktar ({{count}})",
+    "bought": "{{name}} aldı",
+    "assigned": "Görevi {{name}} oluşturdu",
+    "completed": "{{name}} tamamladı",
+    "history": "Son hareketler",
+    "noHistory": "Henüz hareket yok"
   }
 }

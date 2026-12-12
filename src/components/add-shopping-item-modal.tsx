@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CategoryManagerModal } from '@/components/category-manager-modal';
@@ -53,8 +53,12 @@ export function AddShoppingItemModal({
   currentUserId: string | undefined;
   currentUserName: string | undefined;
   editingOwnerName: string | undefined;
-  onSubmit: (names: string[], categoryId: string | null, listOwnerUserId: string | null) => void;
-  onUpdate: (id: string, name: string, categoryId: string | null) => void;
+  onSubmit: (
+    names: string[],
+    categoryId: string | null,
+    listOwnerUserId: string | null,
+  ) => Promise<void>;
+  onUpdate: (id: string, name: string, categoryId: string | null) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -78,22 +82,32 @@ export function AddShoppingItemModal({
   // a corrected name is part of the name, not a second item.
   const names = editing ? [name.trim()].filter(Boolean) : parseItemNames(name);
 
+  const [saving, setSaving] = useState(false);
   function handleClose() {
+    if (saving) return;
     setName('');
     setCategoryId(null);
     setPersonal(false);
     onClose();
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
+    if (saving) return;
     if (names.length === 0 || effectiveCategoryId === null) return;
     if (names.length > MAX_ITEMS || names.some((item) => item.length > MAX_NAME_LENGTH)) {
       showAlert(t('list.itemsInvalid'));
       return;
     }
-    if (editingItem) onUpdate(editingItem.id, names[0], effectiveCategoryId);
-    else onSubmit(names, effectiveCategoryId, personal ? (currentUserId ?? null) : null);
-    handleClose();
+    setSaving(true);
+    try {
+      if (editingItem) await onUpdate(editingItem.id, names[0], effectiveCategoryId);
+      else await onSubmit(names, effectiveCategoryId, personal ? (currentUserId ?? null) : null);
+      handleClose();
+    } catch {
+      showAlert(t('ui.listError'));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -114,7 +128,11 @@ export function AddShoppingItemModal({
             title={editing ? t('list.editItemTitle') : t('list.addItemTitle')}
             onClose={handleClose}
           />
-          <ThemedView style={styles.form}>
+          <ScrollView
+            automaticallyAdjustKeyboardInsets
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.form}
+          >
             <TextField
               label={t('list.itemNameLabel')}
               placeholder={t('list.itemNamePlaceholder')}
@@ -199,10 +217,10 @@ export function AddShoppingItemModal({
               icon={
                 editing ? { ios: 'checkmark', android: 'check' } : { ios: 'plus', android: 'add' }
               }
-              disabled={names.length === 0 || effectiveCategoryId === null}
+              disabled={saving || names.length === 0 || effectiveCategoryId === null}
               onPress={handleSubmit}
             />
-          </ThemedView>
+          </ScrollView>
         </SafeAreaView>
       </ThemedView>
 

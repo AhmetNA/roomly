@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Switch, StyleSheet, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/primary-button';
 import { TaskDatePicker } from '@/components/task-date-picker';
@@ -12,6 +12,8 @@ import { Spacing } from '@/constants/theme';
 import { useTaskMutations } from '@/hooks/use-tasks';
 import type { MemberRow } from '@/lib/api/household';
 import type { TaskRow } from '@/lib/api/tasks';
+import { weeklyRotation } from '@/lib/home-tools';
+import { parseDateKey } from '@/lib/tasks';
 import type { TaskPriority, TaskStatus } from '@/lib/tasks';
 
 export function TaskEditorModal({
@@ -27,7 +29,7 @@ export function TaskEditorModal({
   onClose: () => void;
   onSaved: (id: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [title, setTitle] = useState(task?.title ?? '');
   const [description, setDescription] = useState(task?.description ?? '');
   const [assigneeIds, setAssigneeIds] = useState(
@@ -39,9 +41,33 @@ export function TaskEditorModal({
   );
   const [status, setStatus] = useState<TaskStatus>((task?.status as TaskStatus) ?? 'todo');
   const mutations = useTaskMutations(householdId);
-  const busy = mutations.save.isPending;
+  const [rotate, setRotate] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [partial, setPartial] = useState<number | null>(null);
+  const plan = rotate && dueDate ? weeklyRotation(dueDate, assigneeIds, 4) : [];
+  const busy = saving || mutations.save.isPending;
+  const locked = busy || partial !== null;
   async function save() {
+    if (locked) return;
+    let count = 0;
+    setSaving(true);
     try {
+      if (rotate) {
+        let first = '';
+        for (const turn of plan) {
+          const id = await mutations.save.mutateAsync({
+            title,
+            description,
+            priority,
+            status: 'todo',
+            ...turn,
+          });
+          if (!first) first = id;
+          count++;
+        }
+        if (first) onSaved(first);
+        return;
+      }
       const id = await mutations.save.mutateAsync({
         id: task?.id,
         title,
@@ -53,7 +79,9 @@ export function TaskEditorModal({
       });
       onSaved(id);
     } catch {
-      /* Error stays beside the save action, with the draft intact. */
+      if (rotate) setPartial(count);
+    } finally {
+      setSaving(false);
     }
   }
   return (
@@ -69,7 +97,7 @@ export function TaskEditorModal({
         placeholder={t('tasks.titlePlaceholder')}
         value={title}
         onChangeText={setTitle}
-        editable={!busy}
+        editable={!locked}
         maxLength={160}
         autoCapitalize="sentences"
       />
@@ -79,7 +107,7 @@ export function TaskEditorModal({
         placeholder={t('tasks.descriptionPlaceholder')}
         value={description}
         onChangeText={setDescription}
-        editable={!busy}
+        editable={!locked}
         maxLength={4000}
         multiline
         textAlignVertical="top"
@@ -95,13 +123,43 @@ export function TaskEditorModal({
             .filter((m) => !m.account_deleted_at)
             .map((m) => ({ value: m.id, label: m.name }))}
           selected={assigneeIds}
-          disabled={busy}
+          disabled={locked}
           onSelect={(id) =>
             setAssigneeIds((ids) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]))
           }
         />
       </View>
-      <TaskDatePicker value={dueDate} onChange={setDueDate} disabled={busy} />
+      <TaskDatePicker value={dueDate} onChange={setDueDate} disabled={locked} />
+      {!task && (
+        <View style={styles.field}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <ThemedText style={{ flex: 1 }}>{t('ui.rotation')}</ThemedText>
+            <Switch
+              accessibilityLabel={t('ui.rotation')}
+              value={rotate}
+              onValueChange={setRotate}
+              disabled={locked}
+            />
+          </View>
+          {rotate && (
+            <ThemedText type="small" themeColor="textSecondary">
+              {plan.length
+                ? plan
+                    .map(
+                      (turn) =>
+                        new Intl.DateTimeFormat(i18n.language, {
+                          month: 'short',
+                          day: 'numeric',
+                        }).format(parseDateKey(turn.dueDate)) +
+                        ' · ' +
+                        members.find((m) => m.id === turn.assigneeIds[0])?.name,
+                    )
+                    .join('\n')
+                : t('ui.rotationHint')}
+            </ThemedText>
+          )}
+        </View>
+      )}
       <View style={styles.field}>
         <ThemedText type="small" themeColor="textSecondary">
           {t('tasks.priority')}
@@ -113,7 +171,7 @@ export function TaskEditorModal({
           }))}
           selected={[priority]}
           onSelect={(p) => setPriority(p as TaskPriority)}
-          disabled={busy}
+          disabled={locked}
         />
       </View>
       {/* New tasks always start as to-do; status only matters once a task exists. */}
@@ -129,18 +187,18 @@ export function TaskEditorModal({
             }))}
             selected={[status]}
             onSelect={(s) => setStatus(s as TaskStatus)}
-            disabled={busy}
+            disabled={locked}
           />
         </View>
       )}
       {mutations.save.isError && (
         <ThemedText type="small" themeColor="danger" accessibilityRole="alert">
-          {t('tasks.saveError')}
+          {partial === null ? t('tasks.saveError') : t('ui.partial', { count: partial })}
         </ThemedText>
       )}
       <PrimaryButton
-        label={busy ? t('tasks.saving') : t('common.save')}
-        disabled={busy || !title.trim()}
+        label={busy ? t('tasks.saving') : t(rotate ? 'ui.createFour' : 'common.save')}
+        disabled={locked || !title.trim() || (rotate && !plan.length)}
         onPress={save}
         icon={{ ios: 'checkmark', android: 'check' }}
       />

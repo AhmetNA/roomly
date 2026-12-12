@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SheetHeader } from '@/components/sheet-header';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { CardShadow, Spacing } from '@/constants/theme';
+import { monthlyTrend } from '@/lib/home-tools';
+import { Spacing } from '@/constants/theme';
 import { useExpensesQuery } from '@/hooks/use-expenses';
 import { useTheme } from '@/hooks/use-theme';
 import type { CategoryRow } from '@/lib/api/categories';
@@ -84,12 +85,18 @@ export function StatisticsModal({
                       {formatMoney(group.totalAmount, group.currencyCode, i18n.language)}
                     </ThemedText>
                   </ThemedView>
+                  {period === 'month' && (
+                    <Trend
+                      months={monthlyTrend(expenses, group.currencyCode)}
+                      currency={group.currencyCode}
+                    />
+                  )}
                   <ThemedText
                     type="smallBold"
                     themeColor="textSecondary"
                     style={styles.sectionTitle}
                   >
-                    {t('statistics.byMemberTitle').toUpperCase()}
+                    {t('statistics.byMemberTitle')}
                   </ThemedText>
                   {[...group.byMember.entries()]
                     .sort((a, b) => b[1] - a[1])
@@ -98,6 +105,7 @@ export function StatisticsModal({
                         key={memberId}
                         label={nameById.get(memberId) ?? '—'}
                         amount={amount}
+                        total={group.totalAmount}
                         currencyCode={group.currencyCode}
                         locale={i18n.language}
                       />
@@ -108,7 +116,7 @@ export function StatisticsModal({
                     themeColor="textSecondary"
                     style={styles.sectionTitle}
                   >
-                    {t('statistics.byCategoryTitle').toUpperCase()}
+                    {t('statistics.byCategoryTitle')}
                   </ThemedText>
                   {[...group.byCategory.entries()]
                     .sort((a, b) => b[1] - a[1])
@@ -121,6 +129,7 @@ export function StatisticsModal({
                             : t('statistics.uncategorized')
                         }
                         amount={amount}
+                        total={group.totalAmount}
                         currencyCode={group.currencyCode}
                         locale={i18n.language}
                       />
@@ -138,22 +147,100 @@ export function StatisticsModal({
 function StatRow({
   label,
   amount,
+  total,
   currencyCode,
   locale,
 }: {
   label: string;
   amount: number;
+  total: number;
   currencyCode: CurrencyCode;
   locale: string;
 }) {
+  const theme = useTheme();
+  const ratio = Math.min(1, amount / (total || 1));
   return (
-    <ThemedView type="backgroundElement" style={styles.row}>
-      <ThemedText type="default">{label}</ThemedText>
-      <ThemedText type="smallBold">{formatMoney(amount, currencyCode, locale)}</ThemedText>
-    </ThemedView>
+    <View style={{ paddingVertical: 6, gap: 7 }}>
+      <View style={styles.row}>
+        <ThemedText style={{ flexShrink: 1 }}>
+          {label}{' '}
+          <ThemedText type="small" themeColor="textSecondary">
+            {Intl.NumberFormat(locale, { style: 'percent' }).format(ratio)}
+          </ThemedText>
+        </ThemedText>
+        <ThemedText type="smallBold">{formatMoney(amount, currencyCode, locale)}</ThemedText>
+      </View>
+      <View
+        style={{
+          height: 5,
+          backgroundColor: theme.backgroundElement,
+          borderRadius: 4,
+          flexDirection: 'row',
+        }}
+      >
+        <View style={{ height: 5, flex: ratio, backgroundColor: theme.accent, borderRadius: 4 }} />
+        <View style={{ flex: 1 - ratio }} />
+      </View>
+    </View>
   );
 }
-
+function Trend({
+  months,
+  currency,
+}: {
+  months: ReturnType<typeof monthlyTrend>;
+  currency: CurrencyCode;
+}) {
+  const { t, i18n } = useTranslation();
+  const theme = useTheme();
+  const [selected, select] = useState(5);
+  const max = Math.max(1, ...months.map((m) => m.cents));
+  const label = (i: number) =>
+    new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric' }).format(
+      months[i].date,
+    ) +
+    ' · ' +
+    formatMoney(months[i].cents / 100, currency, i18n.language);
+  return (
+    <View style={{ gap: 6, marginTop: 12 }}>
+      <ThemedText type="smallBold">{t('ui.trend')}</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
+        {label(selected)}
+      </ThemedText>
+      <View style={{ flexDirection: 'row' }}>
+        {months.map((m, i) => (
+          <Pressable
+            key={i}
+            style={{
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: 4,
+              minHeight: 92,
+            }}
+            accessibilityState={{ selected: i === selected }}
+            accessibilityRole="button"
+            accessibilityLabel={label(i)}
+            onPress={() => select(i)}
+          >
+            <View
+              style={{
+                width: '56%',
+                height: Math.max(2, (64 * m.cents) / max),
+                borderRadius: 3,
+                backgroundColor: m.cents ? theme.accent : theme.border,
+                opacity: selected === i ? 1 : 0.4,
+              }}
+            />
+            <ThemedText type="small" themeColor={i === selected ? 'accent' : 'textSecondary'}>
+              {new Intl.DateTimeFormat(i18n.language, { month: 'short' }).format(m.date)}
+            </ThemedText>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -171,6 +258,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     paddingVertical: Spacing.two,
+    minHeight: 44,
+    justifyContent: 'center',
     borderRadius: Spacing.two,
   },
   totalCard: {
@@ -191,9 +280,9 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
-    ...CardShadow,
+    gap: 8,
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
   },
   empty: {
     textAlign: 'center',
