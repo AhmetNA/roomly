@@ -7,6 +7,8 @@
     "emailPlaceholder": "you@example.com",
     "passwordLabel": "Password",
     "passwordPlaceholder": "At least 6 characters",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "orDivider": "or",
     "continueWithGoogle": "Continue with Google",
     "checkEmailTitle": "Check your email",

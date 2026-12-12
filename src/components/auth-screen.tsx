@@ -1,9 +1,10 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AppSymbol } from '@/components/app-symbol';
 import { PolicyLinks } from '@/components/policy-links';
 import { PrimaryButton } from '@/components/primary-button';
 import { TextField } from '@/components/text-field';
@@ -11,6 +12,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useTheme } from '@/hooks/use-theme';
 import { showAlert } from '@/lib/alert';
 import {
   getAuthErrorMessageKey,
@@ -34,9 +36,11 @@ export function AuthScreen() {
   const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [appleAvailable, setAppleAvailable] = useState(false);
   const colorScheme = useColorScheme();
+  const theme = useTheme();
 
   useEffect(() => {
     isAppleSignInAvailable().then(setAppleAvailable);
@@ -44,7 +48,13 @@ export function AuthScreen() {
 
   const canSubmit = email.trim().length > 0 && password.length > 0 && !submitting;
 
+  function changeMode(nextMode: Mode) {
+    setMode(nextMode);
+    setPasswordVisible(false);
+  }
+
   async function handleSubmit() {
+    setPasswordVisible(false);
     setSubmitting(true);
     try {
       if (mode === 'signIn') {
@@ -101,14 +111,14 @@ export function AuthScreen() {
                 <PrimaryButton
                   label={t('auth.signIn')}
                   variant={mode === 'signIn' ? 'primary' : 'secondary'}
-                  onPress={() => setMode('signIn')}
+                  onPress={() => changeMode('signIn')}
                 />
               </View>
               <View style={styles.modeSwitchItem}>
                 <PrimaryButton
                   label={t('auth.signUp')}
                   variant={mode === 'signUp' ? 'primary' : 'secondary'}
-                  onPress={() => setMode('signUp')}
+                  onPress={() => changeMode('signUp')}
                 />
               </View>
             </ThemedView>
@@ -128,8 +138,30 @@ export function AuthScreen() {
               value={password}
               onChangeText={setPassword}
               autoCapitalize="none"
-              secureTextEntry
+              autoCorrect={false}
+              spellCheck={false}
+              secureTextEntry={!passwordVisible}
               autoComplete="password"
+              trailingAction={
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t(
+                    passwordVisible ? 'auth.hidePassword' : 'auth.showPassword',
+                  )}
+                  onPress={() => setPasswordVisible((visible) => !visible)}
+                  style={styles.passwordAction}
+                >
+                  <AppSymbol
+                    name={
+                      passwordVisible
+                        ? { ios: 'eye.slash', android: 'visibility_off' }
+                        : { ios: 'eye', android: 'visibility' }
+                    }
+                    size={20}
+                    tintColor={theme.textSecondary}
+                  />
+                </Pressable>
+              }
             />
 
             <PrimaryButton
@@ -212,6 +244,12 @@ const styles = StyleSheet.create({
   },
   modeSwitchItem: {
     flex: 1,
+  },
+  passwordAction: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dividerRow: {
     flexDirection: 'row',

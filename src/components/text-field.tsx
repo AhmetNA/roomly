@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -6,9 +7,10 @@ import { useTheme } from '@/hooks/use-theme';
 
 type TextFieldProps = TextInputProps & {
   label: string;
+  trailingAction?: ReactNode;
 };
 
-export function TextField({ label, style, ...props }: TextFieldProps) {
+export function TextField({ label, style, trailingAction, ...props }: TextFieldProps) {
   const theme = useTheme();
 
   return (
@@ -16,19 +18,23 @@ export function TextField({ label, style, ...props }: TextFieldProps) {
       <ThemedText type="small" themeColor="textSecondary">
         {label}
       </ThemedText>
-      <TextInput
-        placeholderTextColor={theme.textSecondary}
-        style={[
-          styles.input,
-          {
-            color: theme.text,
-            backgroundColor: theme.backgroundElement,
-            borderColor: theme.border,
-          },
-          style,
-        ]}
-        {...props}
-      />
+      <View>
+        <TextInput
+          placeholderTextColor={theme.textSecondary}
+          style={[
+            styles.input,
+            {
+              color: theme.text,
+              backgroundColor: theme.backgroundElement,
+              borderColor: theme.border,
+            },
+            trailingAction ? styles.inputWithAction : undefined,
+            style,
+          ]}
+          {...props}
+        />
+        {trailingAction ? <View style={styles.trailingAction}>{trailingAction}</View> : null}
+      </View>
     </View>
   );
 }
@@ -43,5 +49,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     fontSize: 16,
+  },
+  inputWithAction: {
+    minHeight: 44,
+    paddingEnd: 48,
+  },
+  trailingAction: {
+    position: 'absolute',
+    end: 0,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
   },
 });

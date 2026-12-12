@@ -27,6 +27,7 @@
     },
     "android": {
       "package": "com.anonymous.roomly",
+      "version": "1.0.2",
       "adaptiveIcon": {
         "backgroundColor": "#208AEF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

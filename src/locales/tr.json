@@ -7,6 +7,8 @@
     "emailPlaceholder": "ornek@eposta.com",
     "passwordLabel": "Şifre",
     "passwordPlaceholder": "En az 6 karakter",
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle",
     "orDivider": "veya",
     "continueWithGoogle": "Google ile devam et",
     "checkEmailTitle": "E-postanı kontrol et",
