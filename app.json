@@ -2,7 +2,7 @@
   "expo": {
     "name": "Roomly",
     "slug": "roomly",
-    "version": "1.0.1",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "roomly",
@@ -27,7 +27,7 @@
     },
     "android": {
       "package": "com.anonymous.roomly",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "adaptiveIcon": {
         "backgroundColor": "#208AEF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
