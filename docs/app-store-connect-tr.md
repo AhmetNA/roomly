@@ -32,7 +32,7 @@ Finance kategorisi seçilmedi: Roomly para transferi yapmıyor, Finance seçmek 
 - Ülke/bölge: **yalnız Türkiye**. AB ülkeleri seçilirse DSA "trader" beyanı istenir ve satıcı ise adres/telefon mağazada yayımlanır.
 - Tax/Banking ve Paid Apps sözleşmesi gerekmez (ücretsiz uygulama için Free Apps sözleşmesi otomatik).
 
-## 4. Sürüm sayfası (iOS App 1.0.1)
+## 4. Sürüm sayfası (iOS App 1.0.3)
 
 **Tanıtım metni (Promotional Text, ≤170):**
 
@@ -67,9 +67,9 @@ Finance kategorisi seçilmedi: Roomly para transferi yapmıyor, Finance seçmek 
 | Support URL   | https://ahmetna.github.io/roomly/support/ |
 | Marketing URL | https://ahmetna.github.io/roomly/         |
 | Copyright     | `2026 Ahmet Aydemir`                      |
-| Sürüm         | 1.0.1 (app.json `version`)                |
+| Sürüm         | 1.0.3 (app.json `version`)                |
 
-**Ekran görüntüleri:** 6.9" iPhone (1320×2868, dikey) zorunlu; 3–10 adet. iPad yok (`supportsTablet: false`). iPhone 17 Pro Max simulator'ından ham PNG; Android'deki dört ekranla aynı sıra: Harcamalar, İhtiyaç Listesi, Görevler, İstatistikler. Demo evine girişi uygulama ekranında Ahmet yapar (canlı Supabase'e kimlik bilgisi Claude tarafından girilmez), çekimi Claude yapar.
+**Ekran görüntüleri ve önizleme:** [App Store görselleri](app-store-assets/README.md). iPhone 17 Pro simülatöründen alınan altı PNG ve Türkçe önizleme videosu 1.0.3 arayüzünü gösterir. iPad desteği kapalı (`supportsTablet: false`).
 
 ## 5. App Privacy (Uygulama gizlilik etiketleri)
 
@@ -144,5 +144,5 @@ Hepsini Claude'a devretmek mümkün olmayan, kimlik veya hesap sahipliği gerekt
 2. İlk `eas build -p ios` sırasında Apple ID şifresi ve iki adımlı doğrulama kodu (kendi terminalinde).
 3. App Store Connect'e tarayıcıda bir kez giriş. Sonrasında formları Claude doldurur; App Store Connect API anahtarı (.p8) oluşturulup indirilirse build ve yükleme tamamen Claude'a geçer.
 4. App Review iletişim telefonu.
-5. Ekran görüntüleri için simulator'da demo hesabına bir kez giriş.
+5. Apple incelemesi için demo hesabının canlı uygulamada çalıştığını doğrula.
 6. Son "Submit for Review" onayı.
