@@ -98,3 +98,7 @@ Pre-launch raporu: henüz rapor yok (Console "rapor için yapı yükleyin" diyor
 Pre-launch ayarı kaydedildi (17 Kasım): test hesabı olarak Play inceleme demo hesabı (`.secrets/play-review-account.json`); kaynak kimliği alanları boş. Şifre kullanıcı tarafından girildi.
 
 1.0.1 AAB hazır (17 Kasım): EAS `e1bc32c8` FINISHED, `~/Downloads/roomly-builds/roomly-1.0.1-vc3.aab` (77 MB). İmza SHA-256 Play upload anahtarıyla aynı; manifest paketi `com.anonymous.roomly` (featuretest eki yok), versionName 1.0.1, EAS versionCode 3. Henüz Play'e yüklenmedi; plan test başlangıcından 3–4 gün sonra Alpha.
+
+## 14 Aralık — Yan Oda 1.0.5
+
+Uygulamanın adı Yan Oda oldu. Mağaza girişindeki ad, simge ve özellik grafiği güncellendi. Simge ve özellik grafiği yapay zekayla üretilmiş olarak etiketlendi. Bu değişiklikler incelemeye gönderildi. AAB 1.0.5 (kod 9) `eas build --local` ile derlendi ve üretim sürümü "1.0.5 - Yan Oda" olarak yüklendi. Tam kullanıma sunma için kullanıcı onayıyla incelemeye gönderildi. Yönetilen yayınlama kapalı olduğu için Google onaylayınca otomatik yayına girer.
