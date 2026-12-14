@@ -1,6 +1,6 @@
 {
   "auth": {
-    "title": "Roomly'e Hoş Geldin",
+    "title": "Yan Oda",
     "signIn": "Giriş Yap",
     "signUp": "Kayıt Ol",
     "emailLabel": "E-posta",
@@ -157,6 +157,7 @@
     "totalLabel": "Toplam Harcama",
     "byMemberTitle": "Kim ne kadar ödedi?",
     "byCategoryTitle": "Kategori Bazlı",
+    "expensePayer": "{{name}} ödedi · {{amount}}",
     "uncategorized": "Kategorisiz",
     "empty": "Bu dönemde harcama yok"
   },
@@ -336,7 +337,7 @@
     "support": "Destek",
     "accept": "Koşulları kabul et ve devam et",
     "termsTitle": "Başlamadan önce",
-    "termsBody": "Roomly ortak harcama, liste ve görev takibi içindir; para transferi yapmaz. Ev üyeleri ortak kayıtları görebilir ve düzenleyebilir; kişisel listeler de eve görünür. Yalnız paylaşma hakkın olan içerikleri ekle. Taciz, tehdit, nefret söylemi, cinsel içerik, dolandırıcılık, spam ve başkalarının özel bilgilerini izinsiz paylaşmak yasaktır. Uygunsuz içeriği veya kullanıcıyı Kişiler → Güvenlik ve destek bölümünden bildirebilir ve kullanıcıları engelleyebilirsin. Silinen hesabın kişisel verileri kaldırılır; ortak borç bakiyeleri korunur. Tam kullanım koşullarını aşağıdaki bağlantıdan okuyabilirsin. Sürüm: 23 Ekim 2026.",
+    "termsBody": "Yan Oda ortak harcama, liste ve görev takibi içindir; para transferi yapmaz. Ev üyeleri ortak kayıtları görebilir ve düzenleyebilir; kişisel listeler de eve görünür. Yalnız paylaşma hakkın olan içerikleri ekle. Taciz, tehdit, nefret söylemi, cinsel içerik, dolandırıcılık, spam ve başkalarının özel bilgilerini izinsiz paylaşmak yasaktır. Uygunsuz içeriği veya kullanıcıyı Kişiler → Güvenlik ve destek bölümünden bildirebilir ve kullanıcıları engelleyebilirsin. Silinen hesabın kişisel verileri kaldırılır; ortak borç bakiyeleri korunur. Tam kullanım koşullarını aşağıdaki bağlantıdan okuyabilirsin. Sürüm: 23 Ekim 2026.",
     "privacyNotice": "Koşulları kabul etmek, tüm veri işlemleri için genel açık rıza vermek değildir. Veri işleme ve silme ayrıntıları Gizlilik sayfasındadır.",
     "kinds": {
       "member": "Kişi",

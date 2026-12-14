@@ -23,7 +23,7 @@ const STRINGS = {
   tr: {
     day_before: (title: string) => `Yarın son gün: ${title}`,
     six_hours: (title: string) => `Son 6 saat: ${title}`,
-    emailSubject: 'Roomly: yarın son gün',
+    emailSubject: 'Yan Oda: yarın son gün',
     rent: 'Bugün kira günü.',
     youOwe: (list: string) => `Ödemen gerekenler: ${list}.`,
     owedToYou: (list: string) => `Sana ödenecek: ${list}.`,
@@ -31,7 +31,7 @@ const STRINGS = {
   en: {
     day_before: (title: string) => `Due tomorrow: ${title}`,
     six_hours: (title: string) => `6 hours left: ${title}`,
-    emailSubject: 'Roomly: due tomorrow',
+    emailSubject: 'Yan Oda: due tomorrow',
     rent: 'Rent is due today.',
     youOwe: (list: string) => `You owe: ${list}.`,
     owedToYou: (list: string) => `Owed to you: ${list}.`,
@@ -150,7 +150,7 @@ async function sendTaskReminders(asService: SupabaseClient, today: string) {
         const strings = STRINGS[row.locale === 'en' ? 'en' : 'tr'];
         messages.push({
           to: row.token,
-          title: 'Roomly',
+          title: 'Yan Oda',
           body: strings[task.kind](task.title),
           sound: 'default',
         });
@@ -231,7 +231,7 @@ async function sendRentReminders(asService: SupabaseClient, today: string) {
         ]
           .filter(Boolean)
           .join(' ');
-        messages.push({ to: row.token, title: 'Roomly', body, sound: 'default' });
+        messages.push({ to: row.token, title: 'Yan Oda', body, sound: 'default' });
       }
     }
   }
@@ -368,7 +368,7 @@ async function sendEmails(
     const strings = STRINGS[localeOf(userId)];
     try {
       await transporter.sendMail({
-        from: `Roomly <${user}>`,
+        from: `Yan Oda <${user}>`,
         to,
         subject: strings.emailSubject,
         text: strings.day_before(title),

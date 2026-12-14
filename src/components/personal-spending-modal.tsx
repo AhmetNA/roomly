@@ -33,6 +33,7 @@ import { computeMemberCurrencyBalances, computeSimplifiedTransfers } from '@/lib
 
 export function PersonalSpendingModal({
   visible,
+  monthOnly,
   householdId,
   currentMemberId,
   onClose,
@@ -40,6 +41,7 @@ export function PersonalSpendingModal({
   onSelectExpense,
 }: {
   visible: boolean;
+  monthOnly: boolean;
   householdId: string | undefined;
   currentMemberId: string | undefined;
   onClose: () => void;
@@ -52,11 +54,20 @@ export function PersonalSpendingModal({
   const [sheetWidth, setSheetWidth] = useState<number>();
   const compact = (sheetWidth ?? width) / fontScale < 380;
   const expensesQuery = useExpensesQuery(householdId);
-  const settlementsQuery = useSettlementsQuery(householdId);
-  const [period, setPeriod] = useState<PersonalSpendingPeriod>('thisMonth');
+  const settlementsQuery = useSettlementsQuery(monthOnly ? undefined : householdId);
+  const [selectedPeriod, setSelectedPeriod] = useState<PersonalSpendingPeriod>('thisMonth');
+  const period = monthOnly ? 'thisMonth' : selectedPeriod;
+  const today = new Date();
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1).getTime();
   const summary = useMemo(
-    () => computePersonalSpending(expensesQuery.data ?? [], currentMemberId, period),
-    [currentMemberId, expensesQuery.data, period],
+    () =>
+      computePersonalSpending(
+        expensesQuery.data ?? [],
+        currentMemberId,
+        period,
+        new Date(monthStart),
+      ),
+    [currentMemberId, expensesQuery.data, period, monthStart],
   );
   const netByCurrency = useMemo(
     () =>
@@ -99,33 +110,44 @@ export function PersonalSpendingModal({
         onLayout={(event) => setSheetWidth(event.nativeEvent.layout.width)}
       >
         <SafeAreaView style={styles.container}>
-          <SheetHeader title={t('personalSpending.title')} onClose={onClose} />
+          <SheetHeader
+            title={t(monthOnly ? 'ui.monthPaid' : 'personalSpending.title')}
+            onClose={onClose}
+          />
 
-          <View style={styles.segmentRow} accessibilityRole="tablist">
-            {(['thisMonth', 'lastMonth', 'all'] as const).map((item) => {
-              const selected = period === item;
-              return (
-                <Pressable
-                  key={item}
-                  onPress={() => setPeriod(item)}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected }}
-                  style={[
-                    styles.segment,
-                    { backgroundColor: selected ? theme.accent : theme.backgroundElement },
-                  ]}
-                >
-                  <ThemedText
-                    type="small"
-                    themeColor={selected ? 'onAccent' : undefined}
-                    style={styles.segmentLabel}
+          {monthOnly ? (
+            <ThemedText type="smallBold" themeColor="textSecondary" style={styles.monthLabel}>
+              {new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric' }).format(
+                monthStart,
+              )}
+            </ThemedText>
+          ) : (
+            <View style={styles.segmentRow} accessibilityRole="tablist">
+              {(['thisMonth', 'lastMonth', 'all'] as const).map((item) => {
+                const selected = period === item;
+                return (
+                  <Pressable
+                    key={item}
+                    onPress={() => setSelectedPeriod(item)}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected }}
+                    style={[
+                      styles.segment,
+                      { backgroundColor: selected ? theme.accent : theme.backgroundElement },
+                    ]}
                   >
-                    {t(`personalSpending.period.${item}`)}
-                  </ThemedText>
-                </Pressable>
-              );
-            })}
-          </View>
+                    <ThemedText
+                      type="small"
+                      themeColor={selected ? 'onAccent' : undefined}
+                      style={styles.segmentLabel}
+                    >
+                      {t(`personalSpending.period.${item}`)}
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
 
           {expensesQuery.isLoading || settlementsQuery.isLoading ? (
             <View style={styles.centered}>
@@ -150,7 +172,7 @@ export function PersonalSpendingModal({
                 icon={{ ios: 'arrow.clockwise', android: 'refresh' }}
                 onPress={() => {
                   expensesQuery.refetch();
-                  settlementsQuery.refetch();
+                  if (!monthOnly) settlementsQuery.refetch();
                 }}
               />
             </View>
@@ -215,31 +237,33 @@ export function PersonalSpendingModal({
                           {formatCents(total.totalPaidCents, total.currencyCode)}
                         </ThemedText>
                       </ThemedView>
-                      <ThemedView
-                        style={[
-                          styles.summaryBlock,
-                          styles.netBlock,
-                          {
-                            backgroundColor:
-                              total.netAmount >= 0 ? `${theme.success}12` : `${theme.danger}12`,
-                          },
-                        ]}
-                      >
-                        <ThemedText type="small" themeColor="textSecondary">
-                          {t('personalSpending.netBalance')}
-                        </ThemedText>
-                        <ThemedText
-                          type="subtitle"
-                          themeColor={total.netAmount >= 0 ? 'success' : 'danger'}
-                          style={styles.summaryAmount}
-                          numberOfLines={1}
-                          adjustsFontSizeToFit
-                          minimumFontScale={0.75}
+                      {!monthOnly && (
+                        <ThemedView
+                          style={[
+                            styles.summaryBlock,
+                            styles.netBlock,
+                            {
+                              backgroundColor:
+                                total.netAmount >= 0 ? `${theme.success}12` : `${theme.danger}12`,
+                            },
+                          ]}
                         >
-                          {total.netAmount > 0 ? '+' : ''}
-                          {formatMoney(total.netAmount, total.currencyCode, i18n.language)}
-                        </ThemedText>
-                      </ThemedView>
+                          <ThemedText type="small" themeColor="textSecondary">
+                            {t('personalSpending.netBalance')}
+                          </ThemedText>
+                          <ThemedText
+                            type="subtitle"
+                            themeColor={total.netAmount >= 0 ? 'success' : 'danger'}
+                            style={styles.summaryAmount}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.75}
+                          >
+                            {total.netAmount > 0 ? '+' : ''}
+                            {formatMoney(total.netAmount, total.currencyCode, i18n.language)}
+                          </ThemedText>
+                        </ThemedView>
+                      )}
                     </View>
                   ))}
                 </View>
@@ -384,6 +408,7 @@ function Amount({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  monthLabel: { marginHorizontal: Spacing.four, marginBottom: Spacing.two },
   segmentRow: {
     flexDirection: 'row',
     gap: Spacing.two,

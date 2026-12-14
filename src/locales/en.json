@@ -1,6 +1,6 @@
 {
   "auth": {
-    "title": "Welcome to Roomly",
+    "title": "Yan Oda",
     "signIn": "Sign In",
     "signUp": "Sign Up",
     "emailLabel": "Email",
@@ -158,6 +158,7 @@
     "totalLabel": "Total Spent",
     "byMemberTitle": "Paid by member",
     "byCategoryTitle": "By Category",
+    "expensePayer": "Paid by {{name}} · {{amount}}",
     "uncategorized": "Uncategorized",
     "empty": "No expenses in this period"
   },
@@ -314,7 +315,7 @@
     "errorTitle": "Deletion could not finish",
     "archivedMember": "Account deleted; cannot be claimed",
     "appleReauthTitle": "Apple confirmation needed",
-    "appleReauthBody": "Because you signed in with Apple, Apple needs to remove its connection to Roomly before your account is deleted. Start the deletion again and confirm with Apple."
+    "appleReauthBody": "Because you signed in with Apple, Apple needs to remove its connection to Yan Oda before your account is deleted. Start the deletion again and confirm with Apple."
   },
   "safety": {
     "title": "Safety and support",
@@ -337,7 +338,7 @@
     "support": "Support",
     "accept": "Accept terms and continue",
     "termsTitle": "Before you begin",
-    "termsBody": "Roomly tracks shared expenses, lists and tasks; it does not transfer money. Household members can view and manage shared records, including personal lists. Only share content you have the right to share. Harassment, threats, hate speech, sexual content, fraud, spam and unauthorized disclosure of private information are prohibited. Report content or users and block users under People → Safety and support. Account deletion removes linked personal data while preserving shared balances. Read the full terms using the link below. Version: October 23, 2026.",
+    "termsBody": "Yan Oda tracks shared expenses, lists and tasks; it does not transfer money. Household members can view and manage shared records, including personal lists. Only share content you have the right to share. Harassment, threats, hate speech, sexual content, fraud, spam and unauthorized disclosure of private information are prohibited. Report content or users and block users under People → Safety and support. Account deletion removes linked personal data while preserving shared balances. Read the full terms using the link below. Version: October 23, 2026.",
     "privacyNotice": "Accepting the terms is not blanket consent to all data processing. See Privacy for data handling and deletion details.",
     "kinds": {
       "member": "Person",

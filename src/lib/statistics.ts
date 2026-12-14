@@ -3,16 +3,20 @@ import { normalizeCurrencyCode, type CurrencyCode } from '@/lib/currency';
 
 export type StatisticsPeriod = 'month' | 'year' | 'all';
 
-function isInPeriod(createdAt: string, period: StatisticsPeriod) {
+function isInPeriod(createdAt: string, period: StatisticsPeriod, referenceDate: Date) {
   if (period === 'all') return true;
   const date = new Date(createdAt);
-  const now = new Date();
-  if (period === 'year') return date.getFullYear() === now.getFullYear();
-  return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+  return (
+    date.getFullYear() === referenceDate.getFullYear() &&
+    (period === 'year' || date.getMonth() === referenceDate.getMonth())
+  );
 }
 
-export function computeStatistics(expenses: ExpenseWithSplits[], period: StatisticsPeriod) {
-  const inPeriod = expenses.filter((expense) => isInPeriod(expense.created_at, period));
+export function computeStatistics(
+  expenses: ExpenseWithSplits[],
+  period: StatisticsPeriod,
+  referenceDate = new Date(),
+) {
   const groups = new Map<
     CurrencyCode,
     {
@@ -20,18 +24,22 @@ export function computeStatistics(expenses: ExpenseWithSplits[], period: Statist
       totalAmount: number;
       byMember: Map<string, number>;
       byCategory: Map<string | null, number>;
+      expenses: ExpenseWithSplits[];
     }
   >();
 
-  for (const expense of inPeriod) {
+  for (const expense of expenses) {
+    if (!isInPeriod(expense.created_at, period, referenceDate)) continue;
     const currencyCode = normalizeCurrencyCode(expense.currency_code);
     const group = groups.get(currencyCode) ?? {
       currencyCode,
       totalAmount: 0,
       byMember: new Map<string, number>(),
       byCategory: new Map<string | null, number>(),
+      expenses: [],
     };
     group.totalAmount += expense.total_amount;
+    group.expenses.push(expense);
     // "Paid" is per-payment now that an expense can have multiple payers —
     // each payer's own contribution counts toward their total, not the
     // expense's full amount.

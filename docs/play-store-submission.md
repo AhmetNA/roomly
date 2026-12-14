@@ -4,10 +4,10 @@
 
 ## Hazır girdiler
 
-- Uygulama: Roomly; paket: com.anonymous.roomly.
+- Uygulama: Yan Oda; paket: com.anonymous.roomly.
 - Geliştirici gösterimi: Ahmet Aydemir; destek: caludebabaq@gmail.com.
 - Ücretsiz, reklamsız, Türkiye; hedef kitle 18 yaş üzeri. IARC derecelendirmesi ayrıca gerçek içerik ve etkileşimlere göre doldurulmalı.
-- Ad/kısa/tam açıklama: `play-store-listing-tr.md` (6/80/1092 karakter).
+- Ad/kısa/tam açıklama: `play-store-listing-tr.md`.
 - 512×512 ikon: `play-store-assets/icon-512.png`.
 - 1024×500 tanıtım görseli: `play-store-assets/feature-graphic-1024x500.png`.
 - Görseller özgün SVG kaynaklarından üretildi; üçüncü taraf stok görsel veya dağıtılan yeni font yok.

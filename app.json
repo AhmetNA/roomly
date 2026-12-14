@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Roomly",
+    "name": "Yan Oda",
     "slug": "roomly",
     "version": "1.0.3",
     "orientation": "portrait",
@@ -27,9 +27,9 @@
     },
     "android": {
       "package": "com.anonymous.roomly",
-      "version": "1.0.3",
+      "version": "1.0.5",
       "adaptiveIcon": {
-        "backgroundColor": "#208AEF",
+        "backgroundColor": "#3545D2",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -46,6 +46,8 @@
     },
     "web": {
       "output": "single",
+      "lang": "tr",
+      "themeColor": "#3545D2",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -64,7 +66,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#3545D2",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
@@ -74,8 +76,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Roomly needs photo access so you can attach a receipt image to an expense.",
-          "cameraPermission": "Roomly needs camera access so you can photograph a receipt for an expense.",
+          "photosPermission": "Yan Oda needs photo access so you can attach a receipt image to an expense.",
+          "cameraPermission": "Yan Oda needs camera access so you can photograph a receipt for an expense.",
           "microphonePermission": false
         }
       ],

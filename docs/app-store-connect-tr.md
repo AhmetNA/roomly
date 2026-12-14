@@ -1,4 +1,4 @@
-# Roomly — App Store Connect form içerikleri
+# Yan Oda — App Store Connect form içerikleri
 
 17 Kasım 2026. Apple Developer hesabı açılınca App Store Connect'e alan alan girilecek değerler. Kaynaklar: [play-store-listing-tr.md](play-store-listing-tr.md), [data-safety-audit.md](data-safety-audit.md), [ios-launch-plan.md](ios-launch-plan.md). Karakter sınırları bu dosyadaki metinler üzerinde kontrol edildi.
 
@@ -7,7 +7,7 @@
 | Alan              | Değer                                                           |
 | ----------------- | --------------------------------------------------------------- |
 | Platform          | iOS                                                             |
-| Ad                | `Roomly` (alınmışsa yedek: `Roomly: Ev Arkadaşları`)            |
+| Ad                | `Yan Oda` (alınmışsa yedek: `Yan Oda: Ev Arkadaşları`)            |
 | Birincil dil      | Türkçe                                                          |
 | Bundle ID         | `com.ahmetaydemir.roomly` (ilk EAS build'i App ID'yi oluşturur) |
 | SKU               | `roomly-ios`                                                    |
@@ -24,7 +24,7 @@
 | Age Rating              | Bölüm 6'daki cevaplar                                   |
 | Gizlilik politikası URL | https://ahmetna.github.io/roomly/privacy/               |
 
-Finance kategorisi seçilmedi: Roomly para transferi yapmıyor, Finance seçmek finansal hizmet belgesi sorulmasına yol açabilir.
+Finance kategorisi seçilmedi: Yan Oda para transferi yapmıyor, Finance seçmek finansal hizmet belgesi sorulmasına yol açabilir.
 
 ## 3. Fiyat ve erişilebilirlik
 
@@ -40,7 +40,7 @@ Finance kategorisi seçilmedi: Roomly para transferi yapmıyor, Finance seçmek 
 
 **Açıklama (≤4000):**
 
-> Roomly, ev arkadaşlarının ortak yaşamı düzenlemesine yardımcı olur. Ortak harcamalarınızı, ihtiyaçlarınızı ve ev işlerinizi tek yerde takip edin.
+> Yan Oda, ev arkadaşlarının ortak yaşamı düzenlemesine yardımcı olur. Ortak harcamalarınızı, ihtiyaçlarınızı ve ev işlerinizi tek yerde takip edin.
 >
 > ORTAK HARCAMALAR
 > Harcamaları kaydedin; eşit, hisseye göre veya sabit tutarla paylaşın. Bir harcamayı birden fazla kişi ödeyebilir. Kimin ne kadar borcu veya alacağı olduğunu görün ve aranızda yaptığınız ödemeleri kaydedin.
@@ -54,7 +54,7 @@ Finance kategorisi seçilmedi: Roomly para transferi yapmıyor, Finance seçmek 
 > EV ARKADAŞLARI
 > Davet koduyla aynı eve katılın. Ortak kayıtlar ev üyeleri arasında paylaşılır. Evdeki üyeler ortak harcamaları, listeleri ve görevleri düzenleyebilir.
 >
-> Roomly bir kayıt ve hesaplama aracıdır. Para transferi yapmaz; banka hesabınıza bağlanmaz ve ödeme işlemi gerçekleştirmez.
+> Yan Oda bir kayıt ve hesaplama aracıdır. Para transferi yapmaz; banka hesabınıza bağlanmaz ve ödeme işlemi gerçekleştirmez.
 >
 > Destek: caludebabaq@gmail.com
 
@@ -75,7 +75,7 @@ Finance kategorisi seçilmedi: Roomly para transferi yapmıyor, Finance seçmek 
 
 "Do you or your third-party partners collect data from this app?" → **Yes**. İzleme (tracking) **yok**: hiçbir veri başka şirketlerin uygulama/sitelerindeki verilerle birleştirilmiyor, reklam SDK'sı yok, ATT izni gerekmez.
 
-| Apple veri türü                       | Roomly karşılığı                                   | Amaç              | Kullanıcıya bağlı | İzleme |
+| Apple veri türü                       | Yan Oda karşılığı                                   | Amaç              | Kullanıcıya bağlı | İzleme |
 | ------------------------------------- | -------------------------------------------------- | ----------------- | ----------------- | ------ |
 | Contact Info → Name                   | Üye adı, Apple'ın verdiği ad                       | App Functionality | Evet              | Hayır  |
 | Contact Info → Email Address          | Giriş e-postası (Apple relay adresi dahil)         | App Functionality | Evet              | Hayır  |
@@ -115,11 +115,11 @@ UGC ve mesajlaşma "Yes" olduğu için Apple daha yüksek bir yaş sınırı ön
 
 **Notes (İngilizce, inceleme ekibi için):**
 
-> Roomly is a shared-household expense, shopping list and chore tracker for roommates.
+> Yan Oda is a shared-household expense, shopping list and chore tracker for roommates.
 >
 > Demo account: the credentials above sign in to a sample household that already contains members, an expense, shopping items and a task, so every screen has data. Other households are not visible to it.
 >
-> No real money is moved. Roomly only records who paid what and calculates balances between roommates. It does not connect to banks, process payments or offer financial services. The optional IBAN field is shown to the user's own household members so they can pay each other manually outside the app; Roomly never initiates a transfer.
+> No real money is moved. Yan Oda only records who paid what and calculates balances between roommates. It does not connect to banks, process payments or offer financial services. The optional IBAN field is shown to the user's own household members so they can pay each other manually outside the app; Yan Oda never initiates a transfer.
 >
 > Sign in: email/password, Sign in with Apple, and Google. Sign in with Apple is offered next to Google per guideline 4.8.
 >

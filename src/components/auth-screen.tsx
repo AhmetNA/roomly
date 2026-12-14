@@ -1,7 +1,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppSymbol } from '@/components/app-symbol';
@@ -100,6 +100,11 @@ export function AuthScreen() {
           style={styles.keyboardAvoiding}
         >
           <ThemedView style={styles.header}>
+            <Image
+              source={require('../../assets/images/icon.png')}
+              style={styles.brandIcon}
+              accessible={false}
+            />
             <ThemedText type="title" style={styles.title}>
               {t('auth.title')}
             </ThemedText>
@@ -227,9 +232,18 @@ const styles = StyleSheet.create({
     gap: Spacing.five,
   },
   header: {
-    gap: Spacing.two,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  brandIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 11,
   },
   title: {
+    flexShrink: 1,
+    letterSpacing: -1,
     fontSize: 32,
     lineHeight: 38,
   },

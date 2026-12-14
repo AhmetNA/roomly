@@ -1,7 +1,7 @@
 {
   "ios": {
-    "CFBundleDisplayName": "Roomly",
-    "NSCameraUsageDescription": "Roomly, bir harcamaya fiş eklemen için fişin fotoğrafını çekebilmek üzere kameraya erişir.",
-    "NSPhotoLibraryUsageDescription": "Roomly, bir harcamaya fiş görseli eklemen için fotoğraflarına erişir."
+    "CFBundleDisplayName": "Yan Oda",
+    "NSCameraUsageDescription": "Yan Oda, bir harcamaya fiş eklemen için fişin fotoğrafını çekebilmek üzere kameraya erişir.",
+    "NSPhotoLibraryUsageDescription": "Yan Oda, bir harcamaya fiş görseli eklemen için fotoğraflarına erişir."
   }
 }

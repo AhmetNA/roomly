@@ -1,6 +1,6 @@
-# Roomly
+# Yan Oda
 
-Roomly, ev arkadaşlarının ortak kullandığı bir mobil uygulamadır. İki temel işi yapar:
+Yan Oda, ev arkadaşlarının ortak kullandığı bir mobil uygulamadır. İki temel işi yapar:
 
 1. **Ortak Harcamalar** — Eve alınan bir şeye kim ne kadar ödedi, kaç kişi arasında bölünecek, kim kime ne kadar borçlu bunu otomatik hesaplar (Splitwise mantığı).
 2. **İhtiyaç Listesi** — "Bu alınacak", "şu bitti" gibi ev ihtiyaçlarını ortak bir listeye ekleyip, alındıkça işaretleme.
@@ -83,7 +83,7 @@ Derleme bulutta tamamlanınca bir indirme linki/QR verir; telefonda açıp APK'y
 
 ### Android bildirim kurulumu
 
-Roomly'nin Google giriş projesi `roomly-507715` (Google Cloud), Android paket kimliği `com.anonymous.roomly`, EAS proje kimliği `4287ec94-5a1f-430a-a130-07279e1a1dab`.
+Yan Oda’nın Google giriş projesi `roomly-507715` (Google Cloud), Android paket kimliği `com.anonymous.roomly`, EAS proje kimliği `4287ec94-5a1f-430a-a130-07279e1a1dab`.
 
 Android push için ayrı `roomly-notifications` Firebase projesi kullanılır: Spark ($0/ay), faturalandırma hesabı olmadan. FCM V1 etkin; Android uygulamasının `google-services.json` dosyası `expo.android.googleServicesFile` üzerinden APK'ya bağlanır. Google giriş projesi bundan bağımsızdır. FCM V1 servis hesabı EAS'e yüklenmelidir. Bu proje Blaze planına yükseltilmemeli ve faturalandırma hesabına bağlanmamalıdır. Servis hesabının özel anahtarı APK'ya veya repoya konulmaz. Yapılandırma eklenince APK yeniden derlenip mevcut EAS imzasıyla imzalanmalıdır. [Expo FCM kurulum dokümanı](https://docs.expo.dev/push-notifications/fcm-credentials/).
 

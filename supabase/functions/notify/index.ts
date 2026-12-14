@@ -43,7 +43,7 @@ const STRINGS = {
   },
 } as const;
 
-const EMAIL_SUBJECT = { tr: 'Roomly hatırlatması', en: 'Roomly reminder' } as const;
+const EMAIL_SUBJECT = { tr: 'Yan Oda hatırlatması', en: 'Yan Oda reminder' } as const;
 
 function json(body: unknown, status: number) {
   return new Response(JSON.stringify(body), {
@@ -211,7 +211,7 @@ Deno.serve(async (req: Request) => {
     const body = isExpenseKind
       ? strings[kind](actor.name, subject, amount)
       : strings[kind](actor.name, subject);
-    return { to: row.token, title: 'Roomly', body, sound: 'default' };
+    return { to: row.token, title: 'Yan Oda', body, sound: 'default' };
   });
 
   const stale: string[] = [];
@@ -286,7 +286,7 @@ async function emailNudge(
     const locale = tokens.find((row) => row.user_id === userId)?.locale === 'en' ? 'en' : 'tr';
     try {
       await transporter.sendMail({
-        from: `Roomly <${user}>`,
+        from: `Yan Oda <${user}>`,
         to: email,
         subject: EMAIL_SUBJECT[locale],
         text: STRINGS[locale].task_nudge(actorName, subject),

@@ -177,6 +177,7 @@ export default function ExpensesScreen() {
   const [debtVisible, setDebtVisible] = useState(false);
   const [statsVisible, setStatsVisible] = useState(false);
   const [personalSpendingVisible, setPersonalSpendingVisible] = useState(false);
+  const [personalSpendingMonthOnly, setPersonalSpendingMonthOnly] = useState(false);
   const [openPersonalAfterDismiss, setOpenPersonalAfterDismiss] = useState(false);
   const [expenseAfterDismiss, setExpenseAfterDismiss] = useState<ExpenseWithSplits | null>(null);
   const [detailOpenedFromPersonal, setDetailOpenedFromPersonal] = useState(false);
@@ -290,7 +291,10 @@ export default function ExpensesScreen() {
                 settlements={settlements}
                 memberId={currentMemberId}
                 onDebt={() => setDebtVisible(true)}
-                onPersonal={() => setPersonalSpendingVisible(true)}
+                onPersonal={() => {
+                  setPersonalSpendingMonthOnly(true);
+                  setPersonalSpendingVisible(true);
+                }}
               />
             ) : null
           }
@@ -510,6 +514,7 @@ export default function ExpensesScreen() {
           setPersonalSpendingVisible(true);
         }}
         onOpenPersonalSpending={() => {
+          setPersonalSpendingMonthOnly(false);
           setDebtVisible(false);
           if (Platform.OS === 'ios') setOpenPersonalAfterDismiss(true);
           else setPersonalSpendingVisible(true);
@@ -517,6 +522,7 @@ export default function ExpensesScreen() {
       />
       <PersonalSpendingModal
         visible={personalSpendingVisible}
+        monthOnly={personalSpendingMonthOnly}
         householdId={householdId}
         currentMemberId={currentMemberId}
         onClose={() => setPersonalSpendingVisible(false)}

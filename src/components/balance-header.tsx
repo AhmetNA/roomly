@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppSymbol } from '@/components/app-symbol';
 import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { ExpenseWithSplits } from '@/lib/api/expenses';
 import type { SettlementRow } from '@/lib/api/settlements';
@@ -65,23 +66,47 @@ export function BalanceHeader({
           />
         </View>
       </Pressable>
-      <Pressable accessibilityRole="button" onPress={onPersonal} style={styles.row}>
-        <View style={styles.month}>
-          {totals.length ? (
-            (['totalShareCents', 'totalPaidCents'] as const).map((field) => (
-              <View key={field} style={styles.column}>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {t(field === 'totalShareCents' ? 'ui.monthShare' : 'ui.monthPaid')}
+      <Pressable
+        accessibilityRole="button"
+        onPress={onPersonal}
+        style={({ pressed }) => [
+          styles.monthCard,
+          { backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement },
+        ]}
+      >
+        <View style={[styles.monthIcon, { backgroundColor: `${theme.accent}17` }]}>
+          <AppSymbol
+            name={{ ios: 'wallet.bifold', android: 'account_balance_wallet' }}
+            size={20}
+            tintColor={theme.accent}
+          />
+        </View>
+        <View style={styles.monthContent}>
+          <View style={styles.column}>
+            <ThemedText type="smallBold">{t('ui.monthPaid')}</ThemedText>
+            {totals.length ? (
+              totals.map((total) => (
+                <ThemedText key={total.currencyCode} themeColor="accent" style={styles.monthAmount}>
+                  {formatMoney(total.totalPaidCents / 100, total.currencyCode, i18n.language)}
                 </ThemedText>
-                {totals.map((g) => (
-                  <ThemedText type="smallBold" key={g.currencyCode}>
-                    {formatMoney(g[field] / 100, g.currencyCode, i18n.language)}
-                  </ThemedText>
-                ))}
-              </View>
-            ))
-          ) : (
-            <ThemedText type="small">{t('ui.spending')}</ThemedText>
+              ))
+            ) : (
+              <ThemedText type="small" themeColor="textSecondary">
+                {t('personalSpending.empty')}
+              </ThemedText>
+            )}
+          </View>
+          {totals.length > 0 && (
+            <View style={styles.column}>
+              <ThemedText type="small" themeColor="textSecondary">
+                {t('ui.monthShare')}
+              </ThemedText>
+              {totals.map((total) => (
+                <ThemedText key={total.currencyCode} type="smallBold" style={styles.monthShare}>
+                  {formatMoney(total.totalShareCents / 100, total.currencyCode, i18n.language)}
+                </ThemedText>
+              ))}
+            </View>
           )}
         </View>
         <AppSymbol
@@ -103,8 +128,33 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingVertical: 6,
   },
-  month: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: 8 },
-  column: { flexGrow: 1, flexBasis: 132, maxWidth: '100%' },
+  monthCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    marginBottom: Spacing.three,
+    padding: 12,
+    minHeight: 48,
+    borderRadius: Spacing.three,
+  },
+  monthIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  monthContent: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: Spacing.two,
+    rowGap: Spacing.one,
+  },
+  column: { flexGrow: 1, flexShrink: 1, flexBasis: 104, minWidth: 0 },
+  monthAmount: { fontSize: 19, lineHeight: 24, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  monthShare: { lineHeight: 24, fontVariant: ['tabular-nums'] },
   link: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   value: {
     fontSize: 30,

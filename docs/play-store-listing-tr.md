@@ -1,10 +1,10 @@
 # Google Play mağaza taslağı — Türkçe
 
-Durum: 25 Ekim 2026, Türkçe metinler Play Console’da taslak olarak kaydedildi. Görseller ve ekran görüntüleri henüz yüklenmedi.
+14 Aralık 2026 · Yan Oda 1.0.5 için Türkçe mağaza metinleri.
 
 ## Uygulama adı
 
-Roomly
+Yan Oda
 
 ## Kısa açıklama
 
@@ -12,7 +12,7 @@ Ev arkadaşlarınla harcamaları, ihtiyaç listesini ve görevleri birlikte taki
 
 ## Tam açıklama
 
-Roomly, ev arkadaşlarının ortak yaşamı düzenlemesine yardımcı olur. Ortak harcamalarınızı, ihtiyaçlarınızı ve ev işlerinizi tek yerde takip edin.
+Yan Oda, ev arkadaşlarının ortak yaşamı düzenlemesine yardımcı olur. Ortak harcamalarınızı, ihtiyaçlarınızı ve ev işlerinizi tek yerde takip edin.
 
 ORTAK HARCAMALAR
 Harcamaları kaydedin; eşit, hisseye göre veya sabit tutarla paylaşın. Bir harcamayı birden fazla kişi ödeyebilir. Kimin ne kadar borcu veya alacağı olduğunu görün ve aranızda yaptığınız ödemeleri kaydedin.
@@ -26,7 +26,7 @@ Ev işlerini oluşturun, bir veya birden fazla kişiye atayın. Son tarih ve ön
 EV ARKADAŞLARI
 Davet koduyla aynı eve katılın. Ortak kayıtlar ev üyeleri arasında paylaşılır. Evdeki üyeler ortak harcamaları, listeleri ve görevleri düzenleyebilir.
 
-Roomly bir kayıt ve hesaplama aracıdır. Para transferi yapmaz; banka hesabınıza bağlanmaz ve ödeme işlemi gerçekleştirmez.
+Yan Oda bir kayıt ve hesaplama aracıdır. Para transferi yapmaz; banka hesabınıza bağlanmaz ve ödeme işlemi gerçekleştirmez.
 
 Destek: caludebabaq@gmail.com
 
