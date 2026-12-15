@@ -1,6 +1,6 @@
-# Yan Oda — App Store Connect form içerikleri
+# Yan Oda — Türkçe mağaza metinleri ve ortak inceleme alanları
 
-17 Kasım 2026. Apple Developer hesabı açılınca App Store Connect'e alan alan girilecek değerler. Kaynaklar: [play-store-listing-tr.md](play-store-listing-tr.md), [data-safety-audit.md](data-safety-audit.md), [ios-launch-plan.md](ios-launch-plan.md). Karakter sınırları bu dosyadaki metinler üzerinde kontrol edildi.
+14 Aralık 2026. Dünya geneli yayın için varsayılan dil İngilizce (ABD). Türkçe mağaza metinleri ek dil olarak kullanılır. [İngilizce mağaza metinleri ve dağıtım ayarları](app-store-connect-en.md)
 
 ## 1. Yeni uygulama kaydı (My Apps → +)
 
@@ -8,7 +8,8 @@
 | ----------------- | --------------------------------------------------------------- |
 | Platform          | iOS                                                             |
 | Ad                | `Yan Oda` (alınmışsa yedek: `Yan Oda: Ev Arkadaşları`)            |
-| Birincil dil      | Türkçe                                                          |
+| Birincil dil      | İngilizce (ABD)                                                 |
+| Ek dil            | Türkçe                                                          |
 | Bundle ID         | `com.ahmetaydemir.roomly` (ilk EAS build'i App ID'yi oluşturur) |
 | SKU               | `roomly-ios`                                                    |
 | Kullanıcı erişimi | Full Access                                                     |
@@ -29,10 +30,10 @@ Finance kategorisi seçilmedi: Yan Oda para transferi yapmıyor, Finance seçmek
 ## 3. Fiyat ve erişilebilirlik
 
 - Fiyat: **Ücretsiz** (Free). Uygulama içi satın alma yok.
-- Ülke/bölge: **yalnız Türkiye**. AB ülkeleri seçilirse DSA "trader" beyanı istenir ve satıcı ise adres/telefon mağazada yayımlanır.
+- Ülke/bölge seçimi **All Countries or Regions**. AB dağıtımı için hesap sahibinin DSA durumunu beyan etmesi gerekir. [Apple DSA gereklilikleri](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements)
 - Tax/Banking ve Paid Apps sözleşmesi gerekmez (ücretsiz uygulama için Free Apps sözleşmesi otomatik).
 
-## 4. Sürüm sayfası (iOS App 1.0.3)
+## 4. Sürüm sayfası (iOS App 1.0.5)
 
 **Tanıtım metni (Promotional Text, ≤170):**
 
@@ -67,9 +68,9 @@ Finance kategorisi seçilmedi: Yan Oda para transferi yapmıyor, Finance seçmek
 | Support URL   | https://ahmetna.github.io/roomly/support/ |
 | Marketing URL | https://ahmetna.github.io/roomly/         |
 | Copyright     | `2026 Ahmet Aydemir`                      |
-| Sürüm         | 1.0.3 (app.json `version`)                |
+| Sürüm         | 1.0.5 (app.json `version`)                |
 
-**Ekran görüntüleri ve önizleme:** [App Store görselleri](app-store-assets/README.md). iPhone 17 Pro simülatöründen alınan altı PNG ve Türkçe önizleme videosu 1.0.3 arayüzünü gösterir. iPad desteği kapalı (`supportsTablet: false`).
+Altı PNG ve Türkçe önizleme videosu, iPhone 17 Pro simülatöründe çekilen Yan Oda 1.0.5 arayüzünü gösterir. iPad desteği kapalı (`supportsTablet: false`). [App Store görselleri ve yükleme sırası](app-store-assets/README.md)
 
 ## 5. App Privacy (Uygulama gizlilik etiketleri)
 
@@ -85,7 +86,7 @@ Finance kategorisi seçilmedi: Yan Oda para transferi yapmıyor, Finance seçmek
 | User Content → Other User Content     | Liste, görev, yorum, şikâyet içeriği               | App Functionality | Evet              | Hayır  |
 | Identifiers → User ID                 | Supabase hesap kimliği                             | App Functionality | Evet              | Hayır  |
 | Identifiers → Device ID               | Expo push token, EAS kurulum kimliği               | App Functionality | Evet              | Hayır  |
-| Diagnostics → Crash Data              | expo-updates açılış hatası (≤1024 karakter)        | App Functionality | Hayır             | Hayır  |
+| Diagnostics → Crash Data              | expo-updates açılış hatası (≤1024 karakter), aynı istekte EAS kurulum kimliği bulunur | App Functionality | Evet | Hayır |
 
 İşaretlenmeyenler: konum, sağlık, kişiler/rehber, tarama/arama geçmişi, satın almalar, kullanım verisi/analitik, hassas bilgi. Kod ve SDK'larda karşılığı yok ([data-safety-audit.md](data-safety-audit.md)). Yeni SDK veya amaç eklenirse bu tablo yeniden açılmalı.
 
@@ -101,14 +102,14 @@ Finance kategorisi seçilmedi: Yan Oda para transferi yapmıyor, Finance seçmek
 | Reklam                                                                                            | No                                                                                                             |
 | Ebeveyn denetimi / yaş doğrulama                                                                  | No                                                                                                             |
 
-UGC ve mesajlaşma "Yes" olduğu için Apple daha yüksek bir yaş sınırı önerebilir; çıkan sonucu kabul et. Play'deki 18+ hedef kitle beyanı Apple'daki derecelendirmeyi değiştirmez.
+App Store Connect’te, mevcut [kullanım koşullarındaki 18 yaş sınırı](https://ahmetna.github.io/roomly/terms/) ile uyumlu olması için **Age 18+** seçildi.
 
 ## 7. App Review Information
 
 | Alan                 | Değer                                                                                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Sign-in required     | Yes                                                                                                                                        |
-| User name / Password | `.secrets/play-review-account.json` içindeki inceleme hesabı (repoya ve bu dosyaya yazılmaz; Claude form alanına girmez, Ahmet yapıştırır) |
+| User name / Password | `.secrets/ios-review-account.json` içindeki Apple inceleme hesabı. 14 Aralık 2026’da oturum açma ve örnek ev verileri doğrulandı. |
 | İletişim adı         | Ahmet Aydemir                                                                                                                              |
 | E-posta              | caludebabaq@gmail.com                                                                                                                      |
 | Telefon              | **Ahmet'in telefon numarası** (Apple zorunlu tutuyor)                                                                                      |

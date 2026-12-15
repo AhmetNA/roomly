@@ -72,7 +72,7 @@
 
 1. **[Ahmet]** Kendi terminalinde ilk kez `npx eas-cli build -p ios --profile production` çalıştır. Apple ID girişi ve 2FA kodunu sen girersin. EAS dağıtım sertifikasını, provisioning profile'ı ve APNs push anahtarını kendisi oluşturur. Şifre ya da kodu bana yazma.
 2. **[Ahmet]** App Store Connect → Kullanıcılar ve Erişim → Entegrasyonlar → **App Store Connect API anahtarı** oluştur (rol: App Manager). `.p8` dosyasını `.secrets/` altına koy, Key ID ve Issuer ID'yi söyle. Bundan sonra build ve `eas submit` işlerini ben yaparım.
-3. **[Ahmet]** App Store Connect'te uygulama kaydı oluştur (ad Roomly, birincil dil Türkçe, seçilen bundle ID, SKU `roomly-ios`). İstersen bu formu tarayıcıda ben doldururum, giriş senden.
+3. App Store Connect'te Yan Oda kaydını oluştur. Birincil dil İngilizce (ABD), ek dil Türkçe, SKU `roomly-ios`. [İngilizce mağaza taslağı](app-store-connect-en.md)
 
 ## Aşama 4 — Mağaza kaydı [Claude hazırlar, Ahmet onaylar]
 
@@ -80,7 +80,7 @@
 - Destek URL'si (zorunlu) ve gizlilik URL'si: mevcut GitHub Pages sayfaları. Gizlilik/koşul sayfalarına iOS, Apple (APNs, varsa Apple ile giriş) eklenir, site yeniden yayımlanır.
 - **App Privacy etiketleri:** [data-safety-audit.md](data-safety-audit.md) eşlenir (e-posta, ad, kullanıcı içeriği/fotoğraf, finans kaydı, cihaz kimliği, teşhis; izleme yok, reklam yok).
 - Yaş derecelendirme anketi, kategori Finans veya Verimlilik, fiyat ücretsiz.
-- **Erişilebilirlik:** yalnız Türkiye önerilir. AB'de dağıtım DSA "trader" beyanını tetikler ve adres/telefonun mağazada yayımlanmasını gerektirebilir.
+- **Erişilebilirlik** için All Countries or Regions seçilir. AB dağıtımı için hesap sahibi DSA beyanını tamamlar. [Apple DSA gereklilikleri](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements)
 - App Review notları: mevcut inceleme hesabı (`.secrets/`), kurgusal demo ev, UGC bildirme/engelleme ve hesap silmenin yeri, "gerçek para transferi yok, yalnız kayıt" açıklaması.
 
 ## Aşama 5 — TestFlight ve gönderim
@@ -98,3 +98,7 @@
 4. App Store Connect API anahtarını oluşturup `.secrets/` altına koy.
 5. Uygulama kaydını oluştur (ya da bana tarayıcıda yaptır).
 6. TestFlight'ta iPhone'da dene, son "İncelemeye gönder" onayını ver.
+
+## 15 Aralık 2026 — 1.0.5 incelemeye gönderildi
+
+Build 1.0.5 (4) App Store sürümüne bağlandı. Türkçe app info dilinde eksik olan gizlilik politikası URL'si dolduruldu. Sürüm App Store Connect API ile kullanıcı onayıyla incelemeye gönderildi; durum `WAITING_FOR_REVIEW`. Yayın türü "onaylanınca otomatik", dağıtım tüm ülkeler.
